@@ -1,0 +1,868 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Leader Login — CODEBUG</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'canvas': '#030402',
+            'surface': '#0B0D14',
+            'surface-elevated': '#131624',
+            'surface-input': '#080A10',
+            'on-surface': '#F8FAFC',
+            'on-surface-muted': '#B4BCD0',
+            'primary': '#4C5EDB',
+            'primary-hover': '#5C6EEA',
+            'on-primary': '#FFFFFF',
+            'accent-indigo': '#5C6EEA',
+            'accent-orchid': '#CE4DF0',
+            'accent-lime': '#A9E93F',
+            'border-subtle': '#262C45',
+            'border-indigo': '#5C6EEA',
+            'error-bg': '#2D1218',
+            'error-text': '#FCA5A5',
+            'error-border': '#EF4444',
+            'warning-bg': '#2A1F0D',
+            'warning-text': '#FCD34D',
+            'warning-border': '#F59E0B',
+            'success-bg': '#0E291C',
+            'success-text': '#86EFAC',
+            'success-border': '#22C55E',
+          },
+          fontFamily: {
+            'headline': ['"Outfit"', 'sans-serif'],
+            'body': ['"Outfit"', 'sans-serif'],
+            'mono': ['"Source Code Pro"', 'monospace'],
+          },
+          fontSize: {
+            'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '800' }],
+            'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+            'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+            'body-md': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '19px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+            'mono-sm': ['12px', { lineHeight: '18px', fontWeight: '500' }],
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'full': '9999px',
+          },
+          spacing: {
+            'xs': '4px',
+            'sm': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '24px',
+            '2xl': '32px',
+            '3xl': '48px',
+          },
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    html, body {
+      background-color: #030402;
+      font-family: 'Outfit', sans-serif;
+    }
+    @keyframes spin-cw {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spin-ccw {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(-360deg); }
+    }
+    @keyframes scan-bar {
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(420%); }
+    }
+    .animate-spin-cw { animation: spin-cw 1.5s linear infinite; }
+    .animate-spin-ccw { animation: spin-ccw 2s linear infinite; }
+    .animate-scan-bar { animation: scan-bar 1.1s linear infinite; }
+  </style>
+</head>
+<body class="bg-canvas text-on-surface font-body antialiased">
+
+  <!-- PageWrapper: Fixed Background Layer (PixelSnow WebGL + Cyber Grid + Vignette) -->
+  <div class="page-wrapper relative overflow-hidden min-h-[1024px] bg-canvas text-on-surface flex flex-col justify-center" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="pixel-snow-container" class="fixed inset-0 z-0 pointer-events-none"></div>
+
+    <!-- Subtle Cyber Grid & Radial Vignette from GlobalLoader.jsx -->
+    <div class="fixed inset-0 z-0 opacity-10 pointer-events-none" style="background-image: linear-gradient(#5c6eea 1px, transparent 1px), linear-gradient(90deg, #5c6eea 1px, transparent 1px); background-size: 40px 40px;"></div>
+    <div class="fixed inset-0 z-0 bg-gradient-to-r from-canvas via-transparent to-canvas pointer-events-none"></div>
+    <div class="fixed inset-0 z-0 bg-gradient-to-b from-canvas via-transparent to-canvas pointer-events-none"></div>
+
+    <!-- GlobalLoader Overlay (Hidden by default; triggered on Preview or Sign-In Transition) -->
+    <div id="global-loader-overlay" hidden class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-canvas overflow-hidden px-lg">
+      <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: linear-gradient(#5c6eea 1px, transparent 1px), linear-gradient(90deg, #5c6eea 1px, transparent 1px); background-size: 40px 40px;"></div>
+      <div class="relative z-10 flex flex-col items-center">
+        <div class="mb-2xl relative">
+          <span class="font-headline font-black text-display-md text-on-surface tracking-tighter">CODEBUG</span>
+        </div>
+
+        <!-- Dual-ring Tech Spinner -->
+        <div class="relative w-24 h-24 mb-2xl">
+          <div class="absolute inset-0 border-4 border-t-accent-lime border-r-transparent border-b-accent-orchid border-l-transparent rounded-full animate-spin-cw"></div>
+          <div class="absolute inset-2 border-2 border-t-transparent border-r-accent-indigo border-b-transparent border-l-accent-lime rounded-full animate-spin-ccw"></div>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <div class="w-1.5 h-1.5 bg-on-surface rounded-full animate-ping"></div>
+          </div>
+        </div>
+
+        <!-- Loading Bar Container -->
+        <div class="w-72 md:w-96 relative flex flex-col gap-sm">
+          <div class="flex justify-between font-mono text-mono-sm text-accent-indigo">
+            <span id="loader-status-text" class="uppercase tracking-widest animate-pulse">INITIALIZING SYSTEM...</span>
+          </div>
+          <div class="h-1.5 w-full bg-surface-elevated relative overflow-hidden ring-1 ring-accent-indigo/30 rounded-full">
+            <div id="loader-progress-fill" class="absolute top-0 bottom-0 left-0 bg-gradient-to-r from-accent-orchid via-accent-indigo to-accent-lime transition-all duration-300" style="width: 20%;"></div>
+            <div class="absolute top-0 bottom-0 w-20 bg-on-surface/40 blur-sm animate-scan-bar"></div>
+          </div>
+          <div class="flex justify-between opacity-60">
+            <div class="w-2 h-2 border-l border-b border-accent-indigo"></div>
+            <div class="w-2 h-2 border-r border-b border-accent-indigo"></div>
+          </div>
+          <div class="flex justify-between font-mono text-mono-sm text-on-surface-muted pt-xs">
+            <span>SYS.32.90</span>
+            <span>SEC.MAIN</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Layer (z-10) -->
+    <main class="relative z-10 w-full px-lg py-2xl md:px-2xl">
+      <div class="w-full max-w-[1120px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-xl items-stretch">
+
+        <!-- Left Column: CODEBUG Security & Role-Gate Context Panel (5 cols) -->
+        <section class="lg:col-span-5 bg-surface/95 border border-border-subtle rounded-md p-xl md:p-2xl flex flex-col justify-between gap-2xl relative">
+          <!-- Decorative Tech Corner Brackets -->
+          <div class="absolute top-md left-md w-2.5 h-2.5 border-l border-t border-accent-indigo/60 pointer-events-none"></div>
+          <div class="absolute top-md right-md w-2.5 h-2.5 border-r border-t border-accent-indigo/60 pointer-events-none"></div>
+
+          <div class="flex flex-col gap-xl">
+            <!-- Brand & Role Exclusivity -->
+            <div class="flex items-center justify-between gap-md flex-wrap">
+              <div class="flex items-center gap-md">
+                <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
+                  <div class="absolute inset-0 border-2 border-t-accent-lime border-r-transparent border-b-accent-orchid border-l-transparent rounded-full animate-spin-cw"></div>
+                  <span class="material-symbols-outlined text-[18px] text-on-surface" aria-hidden="true">shield_person</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-headline font-black text-title-md tracking-tight text-on-surface" data-design-text-token="title-md">CODEBUG</span>
+                  <span class="font-mono text-mono-sm text-on-surface-muted" data-design-text-token="mono-sm">SYS.32.90 · SEC.MAIN</span>
+                </div>
+              </div>
+
+              <!-- COMPONENT: badge-status -->
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-elevated border border-accent-indigo/40 text-on-surface">
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">Team Leaders Only</span>
+              </span>
+            </div>
+
+            <!-- Title & Intro -->
+            <div class="flex flex-col gap-sm">
+              <h1 class="font-headline text-display-md-mobile lg:text-display-md text-on-surface text-balance" data-design-text-token="display-md">
+                Team Leader Access Gate
+              </h1>
+              <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+                Exclusive authentication for registered team leaders using your verified email and system-generated password received by email.
+              </p>
+            </div>
+
+            <!-- Backend Security Architecture Highlights -->
+            <div class="flex flex-col gap-lg pt-md border-t border-border-subtle">
+              <div class="flex items-start gap-md">
+                <span class="material-symbols-outlined text-[20px] text-accent-lime shrink-0 mt-xs" aria-hidden="true">cookie</span>
+                <div class="flex flex-col gap-xs">
+                  <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">HTTP-Only JWT Cookies</span>
+                  <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">
+                    Signed tokens stored in <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">HttpOnly</span>, <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">Secure</span>, <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">SameSite=Strict</span> cookies.
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-md">
+                <span class="material-symbols-outlined text-[20px] text-accent-orchid shrink-0 mt-xs" aria-hidden="true">speed</span>
+                <div class="flex flex-col gap-xs">
+                  <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Brute-Force Rate Limiting</span>
+                  <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">
+                    Express rate limiter locks sign-in for 15 minutes after 5 consecutive failed attempts.
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-md">
+                <span class="material-symbols-outlined text-[20px] text-accent-indigo shrink-0 mt-xs" aria-hidden="true">database</span>
+                <div class="flex flex-col gap-xs">
+                  <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Hashed MongoDB Credentials</span>
+                  <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">
+                    Backend verifies bcrypt-hashed passwords and enforces an active <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">team_leader</span> role.
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Backend Endpoint Reference Footer -->
+          <div class="pt-lg border-t border-border-subtle flex items-center justify-between gap-sm flex-wrap">
+            <span class="font-mono text-mono-sm text-on-surface-muted" data-design-text-token="mono-sm">POST /api/v1/auth/leader/login</span>
+            <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Node.js · Express · MongoDB</span>
+          </div>
+        </section>
+
+        <!-- Right Column: Primary Authentication Card (7 cols) -->
+        <section class="lg:col-span-7 bg-surface/95 border border-border-subtle rounded-md p-xl md:p-2xl flex flex-col justify-between gap-xl relative">
+          <!-- Decorative Tech Corner Brackets -->
+          <div class="absolute bottom-md left-md w-2.5 h-2.5 border-l border-b border-accent-indigo/60 pointer-events-none"></div>
+          <div class="absolute bottom-md right-md w-2.5 h-2.5 border-r border-b border-accent-indigo/60 pointer-events-none"></div>
+
+          <!-- Unauthenticated Login View -->
+          <div id="login-view" class="flex flex-col gap-xl">
+            <div class="flex items-start justify-between gap-md flex-wrap">
+              <div class="flex flex-col gap-xs">
+                <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Team Leader Sign In</h2>
+                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">
+                  Authorized team leaders only. All authentication attempts are logged.
+                </p>
+              </div>
+              <!-- Rate Limit Counter Pill -->
+              <span id="rate-limit-badge" data-component-id="badge-warning" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-xs px-md py-xs rounded-sm bg-surface-elevated border border-border-subtle text-on-surface-muted tabular-nums">
+                <span class="font-mono text-mono-sm" id="rate-limit-text" data-design-text-token="mono-sm">5/5 attempts left</span>
+              </span>
+            </div>
+
+            <!-- Dynamic Backend Status Alert (Hidden by default) -->
+            <div id="auth-alert-container" hidden>
+              <!-- COMPONENT: alert-error -->
+              <div id="auth-alert" role="alert" data-component-id="alert-error" data-component-type="alert" data-component-variant="error" class="flex items-start gap-md p-lg rounded border border-error-border/50 bg-error-bg text-error-text">
+                <span id="auth-alert-icon" class="material-symbols-outlined text-[20px] shrink-0 mt-xs" aria-hidden="true">error</span>
+                <div class="flex-1 flex flex-col gap-xs">
+                  <span id="auth-alert-title" class="font-label text-label-lg" data-design-text-token="label-lg">Invalid credentials</span>
+                  <span id="auth-alert-desc" class="font-body text-body-sm" data-design-text-token="body-sm">Verify your registered email and system-generated password.</span>
+                </div>
+                <button id="auth-alert-dismiss" type="button" aria-label="Dismiss alert" class="inline-flex items-center justify-center p-xs rounded hover:bg-on-surface/10 transition-colors">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Login Form -->
+            <form id="leader-login-form" class="flex flex-col gap-lg" novalidate>
+              <!-- Email Field -->
+              <!-- COMPONENT: input-field-icon -->
+              <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-xs w-full">
+                <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Registered Team Leader Email</span>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-md pointer-events-none" aria-hidden="true">mail</span>
+                  <input id="leader-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="arjun.mehta@codebug.dev" aria-describedby="email-hint" required class="w-full pl-3xl pr-lg py-md rounded border border-border-subtle bg-surface-input font-body text-body-md text-on-surface placeholder:text-on-surface-muted/70 focus:border-accent-indigo focus:ring-2 focus:ring-accent-indigo/30 focus:outline-none transition-colors">
+                </div>
+                <span id="email-hint" class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">
+                  Must match an active team_leader record in MongoDB
+                </span>
+                <span id="email-error" role="alert" hidden class="font-body text-body-sm text-error-text" data-design-text-token="body-sm">
+                  Enter a valid registered team leader email address
+                </span>
+              </label>
+
+              <!-- System-Generated Password Field -->
+              <!-- COMPONENT: input-field-password -->
+              <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-xs w-full">
+                <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">System-Generated Password</span>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-md pointer-events-none" aria-hidden="true">key</span>
+                  <input id="leader-password" name="password" type="password" autocomplete="current-password" placeholder="Enter password received by email" aria-describedby="password-hint" required class="w-full pl-3xl pr-3xl py-md rounded border border-border-subtle bg-surface-input font-body text-body-md text-on-surface placeholder:text-on-surface-muted/70 focus:border-accent-indigo focus:ring-2 focus:ring-accent-indigo/30 focus:outline-none transition-colors">
+                  <!-- COMPONENT: button-icon -->
+                  <button id="toggle-password-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Show password" class="inline-flex items-center justify-center p-sm rounded text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-indigo transition-colors absolute right-xs">
+                    <span id="toggle-password-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+                  </button>
+                </div>
+                <span id="password-hint" class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">
+                  Issued via automated onboarding email; verified against bcrypt hash
+                </span>
+                <span id="password-error" role="alert" hidden class="font-body text-body-sm text-error-text" data-design-text-token="body-sm">
+                  System-generated password is required
+                </span>
+              </label>
+
+              <!-- Submit Button -->
+              <div class="pt-xs">
+                <!-- COMPONENT: button-with-icon -->
+                <button id="submit-login-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="w-full inline-flex items-center justify-center gap-sm px-xl py-md rounded bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-indigo active:scale-[0.99] transition-colors">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>
+                  <span id="submit-btn-label" class="font-label text-label-lg" data-design-text-token="label-lg">Authenticate &amp; Issue Session</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Authenticated Session & Logout View (Hidden until 200 OK) -->
+          <div id="session-view" hidden class="flex flex-col gap-xl">
+            <div class="flex items-start justify-between gap-md flex-wrap">
+              <div class="flex flex-col gap-xs">
+                <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Active Team Leader Session</h2>
+                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">
+                  Authenticated via Express middleware and HTTP-only JWT cookie.
+                </p>
+              </div>
+              <!-- COMPONENT: badge-success -->
+              <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-md py-xs rounded-sm bg-success-bg border border-success-border/40 text-success-text">
+                <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">200 OK · ACCESS GRANTED</span>
+              </span>
+            </div>
+
+            <!-- COMPONENT: alert-success -->
+            <div role="status" data-component-id="alert-success" data-component-type="alert" data-component-variant="success" class="flex items-start gap-md p-lg rounded border border-success-border/40 bg-success-bg text-success-text">
+              <span class="material-symbols-outlined text-[20px] shrink-0 mt-xs" aria-hidden="true">verified_user</span>
+              <div class="flex-1 flex flex-col gap-xs">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Session cookie issued securely</span>
+                <span class="font-body text-body-sm" data-design-text-token="body-sm">
+                  Token is hidden from <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">document.cookie</span> and sent automatically on credentialed requests.
+                </span>
+              </div>
+            </div>
+
+            <!-- Session Details Grid -->
+            <div class="bg-surface-elevated border border-border-subtle rounded p-lg flex flex-col gap-md">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+                <div class="flex flex-col gap-xs">
+                  <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Authenticated Leader</span>
+                  <span id="session-email-display" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">arjun.mehta@codebug.dev</span>
+                </div>
+                <div class="flex flex-col gap-xs">
+                  <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Authorized Role</span>
+                  <span class="font-mono text-mono-sm text-accent-lime" data-design-text-token="mono-sm">team_leader</span>
+                </div>
+                <div class="flex flex-col gap-xs">
+                  <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Token TTL</span>
+                  <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">15m 00s remaining</span>
+                </div>
+                <div class="flex flex-col gap-xs">
+                  <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Cookie Policy</span>
+                  <div class="flex flex-wrap items-center gap-xs">
+                    <span class="px-sm py-xs rounded-sm bg-surface-input border border-border-subtle font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">HttpOnly</span>
+                    <span class="px-sm py-xs rounded-sm bg-surface-input border border-border-subtle font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">Secure</span>
+                    <span class="px-sm py-xs rounded-sm bg-surface-input border border-border-subtle font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">SameSite=Strict</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Secure Logout Action -->
+            <div class="flex items-center justify-between gap-md flex-wrap">
+              <span class="font-mono text-mono-sm text-on-surface-muted" data-design-text-token="mono-sm">POST /api/v1/auth/leader/logout</span>
+              <!-- COMPONENT: button-secondary -->
+              <button id="logout-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-sm px-lg py-sm rounded border border-border-subtle bg-surface-elevated text-on-surface hover:bg-border-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-indigo transition-colors">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">End Session &amp; Clear Cookie</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Backend Auth State Preview Bar -->
+          <div class="pt-lg border-t border-border-subtle flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-sm flex-wrap">
+              <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Preview Backend Auth Responses &amp; Loader</span>
+              <button id="reset-state-btn" type="button" class="font-label text-label-sm text-accent-lime hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-lime rounded-sm">
+                Reset State
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-xs">
+              <button type="button" data-sim-state="valid" class="px-md py-xs rounded-sm border border-border-subtle bg-surface-elevated hover:border-accent-indigo font-mono text-mono-sm text-on-surface transition-colors">
+                200 Valid Login
+              </button>
+              <button type="button" data-sim-state="invalid" class="px-md py-xs rounded-sm border border-border-subtle bg-surface-elevated hover:border-accent-indigo font-mono text-mono-sm text-on-surface transition-colors">
+                401 Invalid
+              </button>
+              <button type="button" data-sim-state="unauthorized" class="px-md py-xs rounded-sm border border-border-subtle bg-surface-elevated hover:border-accent-indigo font-mono text-mono-sm text-on-surface transition-colors">
+                403 Non-Leader
+              </button>
+              <button type="button" data-sim-state="expired" class="px-md py-xs rounded-sm border border-border-subtle bg-surface-elevated hover:border-accent-indigo font-mono text-mono-sm text-on-surface transition-colors">
+                401 Expired JWT
+              </button>
+              <button type="button" data-sim-state="ratelimit" class="px-md py-xs rounded-sm border border-border-subtle bg-surface-elevated hover:border-accent-indigo font-mono text-mono-sm text-on-surface transition-colors">
+                429 Rate Limit
+              </button>
+              <button type="button" data-sim-state="loader" class="px-md py-xs rounded-sm border border-accent-orchid/50 bg-surface-elevated hover:border-accent-orchid font-mono text-mono-sm text-on-surface transition-colors">
+                GlobalLoader
+              </button>
+            </div>
+          </div>
+
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- PixelSnow WebGL Shader (adapted from uploads/pixelsnow-430861.jsx) -->
+  <script>
+    (function initPixelSnow() {
+      if (typeof THREE === 'undefined') return;
+      const container = document.getElementById('pixel-snow-container');
+      if (!container) return;
+
+      try {
+        const vertexShader = `
+          void main() {
+            gl_Position = vec4(position, 1.0);
+          }
+        `;
+        const fragmentShader = `
+          precision mediump float;
+          uniform float uTime;
+          uniform vec2 uResolution;
+          uniform float uFlakeSize;
+          uniform float uMinFlakeSize;
+          uniform float uPixelResolution;
+          uniform float uSpeed;
+          uniform float uDepthFade;
+          uniform float uFarPlane;
+          uniform vec3 uColor;
+          uniform float uBrightness;
+          uniform float uGamma;
+          uniform float uDensity;
+          uniform float uDirection;
+
+          #define M1 1597334677U
+          #define M2 3812015801U
+          #define M3 3299493293U
+          #define F0 2.3283064e-10
+          #define hash(n) (n * (n ^ (n >> 15)))
+          #define coord3(p) (uvec3(p).x * M1 ^ uvec3(p).y * M2 ^ uvec3(p).z * M3)
+
+          const vec3 camK = vec3(0.57735027, 0.57735027, 0.57735027);
+          const vec3 camI = vec3(0.70710678, 0.0, -0.70710678);
+          const vec3 camJ = vec3(-0.40824829, 0.81649658, -0.40824829);
+
+          vec3 hash3(uint n) {
+            uvec3 hashed = hash(n) * uvec3(1U, 511U, 262143U);
+            return vec3(hashed) * F0;
+          }
+
+          void main() {
+            float invPixelRes = 1.0 / uPixelResolution;
+            float pixelSize = max(1.0, floor(0.5 + uResolution.x * invPixelRes));
+            float invPixelSize = 1.0 / pixelSize;
+            vec2 fragCoord = floor(gl_FragCoord.xy * invPixelSize);
+            vec2 res = uResolution * invPixelSize;
+            float invResX = 1.0 / res.x;
+
+            vec3 ray = normalize(vec3((fragCoord - res * 0.5) * invResX, 1.0));
+            ray = ray.x * camI + ray.y * camJ + ray.z * camK;
+
+            float timeSpeed = uTime * uSpeed;
+            float windX = cos(uDirection) * 0.4;
+            float windY = sin(uDirection) * 0.4;
+            vec3 camPos = (windX * camI + windY * camJ + 0.1 * camK) * timeSpeed;
+            vec3 pos = camPos;
+
+            vec3 absRay = max(abs(ray), vec3(0.001));
+            vec3 strides = 1.0 / absRay;
+            vec3 raySign = step(ray, vec3(0.0));
+            vec3 phase = fract(pos) * strides;
+            phase = mix(strides - phase, phase, raySign);
+
+            float rayDotCamK = dot(ray, camK);
+            float invRayDotCamK = 1.0 / rayDotCamK;
+            float invDepthFade = 1.0 / uDepthFade;
+            float halfInvResX = 0.5 * invResX;
+            vec3 timeAnim = timeSpeed * 0.1 * vec3(7.0, 8.0, 5.0);
+
+            float t = 0.0;
+            for (int i = 0; i < 96; i++) {
+              if (t >= uFarPlane) break;
+              vec3 fpos = floor(pos);
+              uint cellCoord = coord3(fpos);
+              float cellHash = hash3(cellCoord).x;
+
+              if (cellHash < uDensity) {
+                vec3 h = hash3(cellCoord);
+                vec3 sinArg1 = fpos.yzx * 0.073;
+                vec3 sinArg2 = fpos.zxy * 0.27;
+                vec3 flakePos = 0.5 - 0.5 * cos(4.0 * sin(sinArg1) + 4.0 * sin(sinArg2) + 2.0 * h + timeAnim);
+                flakePos = flakePos * 0.8 + 0.1 + fpos;
+
+                float toIntersection = dot(flakePos - pos, camK) * invRayDotCamK;
+                if (toIntersection > 0.0) {
+                  vec3 testPos = pos + ray * toIntersection - flakePos;
+                  vec2 testUV = abs(vec2(dot(testPos, camI), dot(testPos, camJ)));
+                  float depth = dot(flakePos - camPos, camK);
+                  float flakeSize = max(uFlakeSize, uMinFlakeSize * depth * halfInvResX);
+                  float dist = max(testUV.x, testUV.y);
+
+                  if (dist < flakeSize) {
+                    float flakeSizeRatio = uFlakeSize / flakeSize;
+                    float intensity = exp2(-(t + toIntersection) * invDepthFade) *
+                                      min(1.0, flakeSizeRatio * flakeSizeRatio) * uBrightness;
+                    gl_FragColor = vec4(uColor * pow(vec3(intensity), vec3(uGamma)), 1.0);
+                    return;
+                  }
+                }
+              }
+
+              float nextStep = min(min(phase.x, phase.y), phase.z);
+              vec3 sel = step(phase, vec3(nextStep));
+              phase = phase - nextStep + strides * sel;
+              t += nextStep;
+              pos = mix(pos + ray * nextStep, floor(pos + ray * nextStep + 0.5), sel);
+            }
+            gl_FragColor = vec4(0.0);
+          }
+        `;
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setClearColor(0x000000, 0);
+        container.appendChild(renderer.domElement);
+
+        const threeColor = new THREE.Color('#5c6eea');
+        const material = new THREE.ShaderMaterial({
+          vertexShader,
+          fragmentShader,
+          uniforms: {
+            uTime: { value: 0 },
+            uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+            uFlakeSize: { value: 0.01 },
+            uMinFlakeSize: { value: 1.25 },
+            uPixelResolution: { value: 200 },
+            uSpeed: { value: 1.25 },
+            uDepthFade: { value: 8 },
+            uFarPlane: { value: 20 },
+            uColor: { value: new THREE.Vector3(threeColor.r, threeColor.g, threeColor.b) },
+            uBrightness: { value: 0.85 },
+            uGamma: { value: 0.4545 },
+            uDensity: { value: 0.3 },
+            uDirection: { value: (125 * Math.PI) / 180 }
+          },
+          transparent: true
+        });
+
+        scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
+
+        window.addEventListener('resize', function () {
+          renderer.setSize(window.innerWidth, window.innerHeight);
+          material.uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
+        });
+
+        const startTime = performance.now();
+        function animate() {
+          requestAnimationFrame(animate);
+          material.uniforms.uTime.value = (performance.now() - startTime) * 0.001;
+          renderer.render(scene, camera);
+        }
+        animate();
+      } catch (err) {
+        // Fallback to CSS grid + #030402 background
+      }
+    })();
+  </script>
+
+  <!-- Auth State & GlobalLoader Interaction Script -->
+  <script>
+    (function () {
+      const MAX_ATTEMPTS = 5;
+      let attemptsRemaining = MAX_ATTEMPTS;
+      let lockoutTimer = null;
+      let lockoutSeconds = 0;
+
+      const loginView = document.getElementById('login-view');
+      const sessionView = document.getElementById('session-view');
+      const loaderOverlay = document.getElementById('global-loader-overlay');
+      const loaderStatusText = document.getElementById('loader-status-text');
+      const loaderProgressFill = document.getElementById('loader-progress-fill');
+
+      const form = document.getElementById('leader-login-form');
+      const emailInput = document.getElementById('leader-email');
+      const passwordInput = document.getElementById('leader-password');
+      const emailError = document.getElementById('email-error');
+      const passwordError = document.getElementById('password-error');
+      const togglePasswordBtn = document.getElementById('toggle-password-btn');
+      const togglePasswordIcon = document.getElementById('toggle-password-icon');
+      const submitBtn = document.getElementById('submit-login-btn');
+      const submitBtnLabel = document.getElementById('submit-btn-label');
+
+      const alertContainer = document.getElementById('auth-alert-container');
+      const alertBox = document.getElementById('auth-alert');
+      const alertIcon = document.getElementById('auth-alert-icon');
+      const alertTitle = document.getElementById('auth-alert-title');
+      const alertDesc = document.getElementById('auth-alert-desc');
+      const alertDismiss = document.getElementById('auth-alert-dismiss');
+
+      const rateLimitBadge = document.getElementById('rate-limit-badge');
+      const rateLimitText = document.getElementById('rate-limit-text');
+      const sessionEmailDisplay = document.getElementById('session-email-display');
+      const logoutBtn = document.getElementById('logout-btn');
+      const resetStateBtn = document.getElementById('reset-state-btn');
+
+      function updateRateLimitUI() {
+        if (lockoutSeconds > 0) {
+          const mins = String(Math.floor(lockoutSeconds / 60)).padStart(2, '0');
+          const secs = String(lockoutSeconds % 60).padStart(2, '0');
+          rateLimitText.textContent = 'Locked ' + mins + ':' + secs;
+          rateLimitBadge.className = 'inline-flex items-center gap-xs px-md py-xs rounded-sm bg-error-bg border border-error-border/50 text-error-text tabular-nums';
+          submitBtn.disabled = true;
+          submitBtn.className = 'w-full inline-flex items-center justify-center gap-sm px-xl py-md rounded bg-surface-elevated text-on-surface-muted opacity-60 cursor-not-allowed';
+          submitBtnLabel.textContent = 'Locked (Rate Limited)';
+        } else {
+          rateLimitText.textContent = attemptsRemaining + '/' + MAX_ATTEMPTS + ' attempts left';
+          if (attemptsRemaining <= 2) {
+            rateLimitBadge.className = 'inline-flex items-center gap-xs px-md py-xs rounded-sm bg-warning-bg border border-warning-border/50 text-warning-text tabular-nums';
+          } else {
+            rateLimitBadge.className = 'inline-flex items-center gap-xs px-md py-xs rounded-sm bg-surface-elevated border border-border-subtle text-on-surface-muted tabular-nums';
+          }
+          submitBtn.disabled = false;
+          submitBtn.className = 'w-full inline-flex items-center justify-center gap-sm px-xl py-md rounded bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-indigo active:scale-[0.99] transition-colors';
+          submitBtnLabel.textContent = 'Authenticate & Issue Session';
+        }
+      }
+
+      function showAlert(variant, iconName, title, desc) {
+        alertContainer.hidden = false;
+        alertIcon.textContent = iconName;
+        alertTitle.textContent = title;
+        alertDesc.textContent = desc;
+        if (variant === 'warning') {
+          alertBox.className = 'flex items-start gap-md p-lg rounded border border-warning-border/50 bg-warning-bg text-warning-text';
+        } else if (variant === 'success') {
+          alertBox.className = 'flex items-start gap-md p-lg rounded border border-success-border/50 bg-success-bg text-success-text';
+        } else {
+          alertBox.className = 'flex items-start gap-md p-lg rounded border border-error-border/50 bg-error-bg text-error-text';
+        }
+      }
+
+      function hideAlert() {
+        alertContainer.hidden = true;
+      }
+
+      function runGlobalLoader(onComplete) {
+        const steps = [
+          { text: 'INITIALIZING SYSTEM...', pct: '25%' },
+          { text: 'ESTABLISHING CONNECTION...', pct: '55%' },
+          { text: 'DECRYPTING DATA...', pct: '85%' },
+          { text: 'ACCESS GRANTED', pct: '100%' }
+        ];
+        let idx = 0;
+        loaderStatusText.textContent = steps[0].text;
+        loaderProgressFill.style.width = steps[0].pct;
+        loaderOverlay.hidden = false;
+
+        const interval = setInterval(function () {
+          idx += 1;
+          if (idx < steps.length) {
+            loaderStatusText.textContent = steps[idx].text;
+            loaderProgressFill.style.width = steps[idx].pct;
+          } else {
+            clearInterval(interval);
+            loaderOverlay.hidden = true;
+            if (typeof onComplete === 'function') onComplete();
+          }
+        }, 550);
+      }
+
+      function startLockout(seconds) {
+        if (lockoutTimer) clearInterval(lockoutTimer);
+        lockoutSeconds = seconds;
+        attemptsRemaining = 0;
+        updateRateLimitUI();
+        showAlert(
+          'error',
+          'gpp_maybe',
+          'HTTP 429 — Too many failed login attempts',
+          'Brute-force protection active. Sign-in is temporarily locked for 15 minutes.'
+        );
+        lockoutTimer = setInterval(function () {
+          lockoutSeconds = Math.max(0, lockoutSeconds - 1);
+          updateRateLimitUI();
+          if (lockoutSeconds === 0) {
+            clearInterval(lockoutTimer);
+            attemptsRemaining = MAX_ATTEMPTS;
+            updateRateLimitUI();
+            hideAlert();
+          }
+        }, 1000);
+      }
+
+      function showSessionView(email) {
+        loginView.hidden = true;
+        sessionView.hidden = false;
+        sessionEmailDisplay.textContent = email || 'arjun.mehta@codebug.dev';
+      }
+
+      function showLoginView() {
+        sessionView.hidden = true;
+        loginView.hidden = false;
+      }
+
+      function resetAll() {
+        if (lockoutTimer) clearInterval(lockoutTimer);
+        lockoutSeconds = 0;
+        attemptsRemaining = MAX_ATTEMPTS;
+        emailError.hidden = true;
+        passwordError.hidden = true;
+        emailInput.removeAttribute('aria-invalid');
+        passwordInput.removeAttribute('aria-invalid');
+        hideAlert();
+        showLoginView();
+        updateRateLimitUI();
+      }
+
+      togglePasswordBtn.addEventListener('click', function () {
+        const isPassword = passwordInput.type === 'password';
+        passwordInput.type = isPassword ? 'text' : 'password';
+        togglePasswordIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+        togglePasswordBtn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+      });
+
+      alertDismiss.addEventListener('click', hideAlert);
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (lockoutSeconds > 0) return;
+
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        let hasError = false;
+
+        if (!email || !email.includes('@')) {
+          emailError.hidden = false;
+          emailInput.setAttribute('aria-invalid', 'true');
+          hasError = true;
+        } else {
+          emailError.hidden = true;
+          emailInput.removeAttribute('aria-invalid');
+        }
+
+        if (!password) {
+          passwordError.hidden = false;
+          passwordInput.setAttribute('aria-invalid', 'true');
+          hasError = true;
+        } else {
+          passwordError.hidden = true;
+          passwordInput.removeAttribute('aria-invalid');
+        }
+
+        if (hasError) return;
+
+        if (password.toLowerCase() === 'wrong') {
+          attemptsRemaining = Math.max(0, attemptsRemaining - 1);
+          if (attemptsRemaining === 0) {
+            startLockout(900);
+          } else {
+            updateRateLimitUI();
+            showAlert(
+              'error',
+              'error',
+              'HTTP 401 — Invalid team leader credentials',
+              'Email or system-generated password did not match. ' + attemptsRemaining + ' attempts remaining before lockout.'
+            );
+          }
+          return;
+        }
+
+        hideAlert();
+        attemptsRemaining = MAX_ATTEMPTS;
+        updateRateLimitUI();
+        runGlobalLoader(function () {
+          showSessionView(email);
+        });
+      });
+
+      logoutBtn.addEventListener('click', function () {
+        showLoginView();
+        passwordInput.value = '';
+        showAlert(
+          'success',
+          'check_circle',
+          'HTTP 200 — Logged out securely',
+          'Your HTTP-only JWT cookie has been cleared and the server session was terminated.'
+        );
+      });
+
+      resetStateBtn.addEventListener('click', resetAll);
+
+      document.querySelectorAll('[data-sim-state]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const state = btn.getAttribute('data-sim-state');
+          if (state === 'valid') {
+            resetAll();
+            showSessionView(emailInput.value.trim() || 'arjun.mehta@codebug.dev');
+          } else if (state === 'invalid') {
+            if (lockoutTimer) clearInterval(lockoutTimer);
+            lockoutSeconds = 0;
+            showLoginView();
+            attemptsRemaining = Math.max(1, attemptsRemaining - 1);
+            updateRateLimitUI();
+            showAlert(
+              'error',
+              'error',
+              'HTTP 401 — Invalid credentials',
+              'Registered email or system-generated password is incorrect. ' + attemptsRemaining + ' attempts remaining.'
+            );
+          } else if (state === 'unauthorized') {
+            if (lockoutTimer) clearInterval(lockoutTimer);
+            lockoutSeconds = 0;
+            showLoginView();
+            updateRateLimitUI();
+            showAlert(
+              'error',
+              'block',
+              'HTTP 403 — Unauthorized role access',
+              'Account found, but role is not team_leader. Only registered team leaders may access this portal.'
+            );
+          } else if (state === 'expired') {
+            if (lockoutTimer) clearInterval(lockoutTimer);
+            lockoutSeconds = 0;
+            showLoginView();
+            updateRateLimitUI();
+            showAlert(
+              'warning',
+              'schedule',
+              'HTTP 401 — Expired JWT session',
+              'Your HTTP-only session cookie has expired. Re-authenticate with your system-generated password.'
+            );
+          } else if (state === 'ratelimit') {
+            showLoginView();
+            startLockout(898);
+          } else if (state === 'loader') {
+            runGlobalLoader(function () {
+              showSessionView(emailInput.value.trim() || 'arjun.mehta@codebug.dev');
+            });
+          }
+        });
+      });
+
+      updateRateLimitUI();
+    })();
+  </script>
+
+
+</body></html>
