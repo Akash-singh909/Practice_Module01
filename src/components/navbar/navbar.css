@@ -176,7 +176,24 @@
 
 .last {
   display: flex;
-  gap: 0.2vw;
+  gap: 0.6vw;
+  align-items: center;
+}
+
+.leader-login-nav {
+  position: relative;
+  font-family: "Outfit", sans-serif;
+  font-size: 1.3vw;
+  padding: 0.5vh 1vw;
+  border: 2px solid #a9e93f;
+  box-shadow: 2px 2px 0 #5c6eea;
+  border-radius: 0;
+}
+
+.leader-login-nav>p {
+  text-decoration: none;
+  color: #a9e93f;
+  cursor: pointer;
 }
 
 .register {
@@ -304,6 +321,17 @@
   font-size: 4vw;
   padding: 0vh 1vw;
   border: 2px solid #5c6eea;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.leader-login-mobile {
+  position: relative;
+  font-family: "Outfit", sans-serif;
+  font-size: 4vw;
+  padding: 0vh 1vw;
+  border: 2px solid #a9e93f;
+  color: #a9e93f;
   border-radius: 0;
   cursor: pointer;
 }
