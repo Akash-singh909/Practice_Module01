@@ -1,0 +1,29 @@
+const express = require('express');
+const router = express.Router();
+const websiteDataRoutes = require('./websiteData.routes');
+const teamRoutes = require('./team.routes');
+const adminRoutes = require('./admin.routes');
+const guidelinesRoutes = require('./guidelines.routes');
+const aboutUsRoutes = require('./aboutUs.routes');
+const eventsRoutes = require('./events.routes');
+const problemStatementsRoutes = require('./problemStatements.routes');
+
+// Mount routes
+router.use('/website-data', websiteDataRoutes);
+router.use('/team', teamRoutes);
+router.use('/admin', adminRoutes);
+router.use('/guidelines', guidelinesRoutes);
+router.use('/about-us', aboutUsRoutes);
+router.use('/events', eventsRoutes);
+router.use('/problem-statements', problemStatementsRoutes);
+
+// Health check
+router.get('/health', (req, res) => {
+  res.status(200).json({
+    status: 'OK',
+    message: 'API is running',
+    timestamp: new Date()
+  });
+});
+
+module.exports = router;

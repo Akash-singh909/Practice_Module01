@@ -1,0 +1,1127 @@
+import React, { useState, useEffect } from "react";
+
+const API_BASE = "https://codebug-backend.vercel.app/api";
+
+const SECTION_SCHEMAS = {
+  schedule: [
+    { key: "day", label: "Day", type: "text" },
+    { key: "title", label: "Title", type: "text" },
+    { key: "details", label: "Details", type: "textarea" },
+  ],
+  agenda: [
+    { key: "title", label: "Title", type: "text" },
+    { key: "details", label: "Details", type: "textarea" },
+  ],
+  sponsors: [
+    { key: "name", label: "Name", type: "text" },
+    { key: "details", label: "Details", type: "text" },
+    { key: "photo_url", label: "Logo URL", type: "text" },
+  ],
+  technical_coordinators: [
+    { key: "name", label: "Name", type: "text" },
+    { key: "role", label: "Role", type: "text" },
+    { key: "phone", label: "Phone", type: "text" },
+    { key: "email", label: "Email", type: "text" },
+    { key: "photo_url", label: "Photo URL", type: "text" },
+  ],
+  conveners: [
+    { key: "name", label: "Name", type: "text" },
+    { key: "role", label: "Role", type: "text" },
+    { key: "photo_url", label: "Photo URL", type: "text" },
+  ],
+  faqs: [
+    { key: "question", label: "Question", type: "text" },
+    { key: "answer", label: "Answer", type: "textarea" },
+  ],
+};
+
+// Original Section Editor for Website Data (Legacy/Aggregated)
+const SectionEditor = ({ sectionName, items, onRefresh, token }) => {
+  const schema = SECTION_SCHEMAS[sectionName];
+  const [editingId, setEditingId] = useState(null);
+  const [formData, setFormData] = useState({});
+
+  useEffect(() => {
+    const initialData = {};
+    schema.forEach((field) => (initialData[field.key] = ""));
+    setFormData(initialData);
+  }, [schema]);
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleEdit = (item) => {
+    setEditingId(item._id);
+    const editData = {};
+    schema.forEach((field) => (editData[field.key] = item[field.key] || ""));
+    setFormData(editData);
+  };
+
+  const handleCancel = () => {
+    setEditingId(null);
+    const initialData = {};
+    schema.forEach((field) => (initialData[field.key] = ""));
+    setFormData(initialData);
+  };
+
+  const handleSubmit = async () => {
+    const endpoint = editingId
+      ? `${API_BASE}/website-data/section/update`
+      : `${API_BASE}/website-data/section/create`;
+
+    const payload = {
+      section: sectionName,
+      item: formData,
+    };
+    if (editingId) payload.id = editingId;
+
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (data.success) {
+        onRefresh();
+        handleCancel();
+      } else {
+        alert("Error: " + data.message);
+      }
+    } catch (err) {
+      alert("Network error");
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm("Are you sure?")) return;
+    try {
+      const res = await fetch(`${API_BASE}/website-data/section/delete`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ section: sectionName, id }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        onRefresh();
+      } else {
+        alert("Error: " + data.message);
+      }
+    } catch (err) {
+      alert("Network error");
+    }
+  };
+
+  return (
+    <div className="mb-12">
+      <h3 className="text-2xl text-[#a9e93f] mb-6 capitalize font-['Press_Start_2P'] border-b-2 border-[#a9e93f] pb-2">
+        {sectionName.replace("_", " ")}
+      </h3>
+
+      {/* Form */}
+      <div className="bg-[#0b0b1e] border border-[#5c6eea] p-6 mb-8 shadow-[4px_4px_0_#5c6eea]">
+        <h4 className="text-white mb-4 text-xl">
+          {editingId ? "Edit Item" : "Add New Item"}
+        </h4>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          {schema.map((field) => (
+            <div
+              key={field.key}
+              className={field.type === "textarea" ? "md:col-span-2" : ""}
+            >
+              <label className="block text-[#a9e93f] mb-2 text-sm uppercase">
+                {field.label}
+              </label>
+              {field.type === "textarea" ? (
+                <textarea
+                  name={field.key}
+                  value={formData[field.key] || ""}
+                  onChange={handleChange}
+                  className="w-full bg-[#1a1a1a] text-white p-3 border border-[#5c6eea] focus:border-[#ce4df0] outline-none h-24"
+                />
+              ) : (
+                <input
+                  type="text"
+                  name={field.key}
+                  value={formData[field.key] || ""}
+                  onChange={handleChange}
+                  className="w-full bg-[#1a1a1a] text-white p-3 border border-[#5c6eea] focus:border-[#ce4df0] outline-none"
+                />
+              )}
+            </div>
+          ))}
+        </div>
+        <div className="flex gap-4">
+          <button
+            onClick={handleSubmit}
+            className="px-6 py-2 bg-[#ce4df0] text-white hover:bg-[#b035d0] transition-colors"
+          >
+            {editingId ? "Update" : "Add"}
+          </button>
+          {editingId && (
+            <button
+              onClick={handleCancel}
+              className="px-6 py-2 bg-gray-600 text-white hover:bg-gray-500 transition-colors"
+            >
+              Cancel
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* List */}
+      <div className="grid grid-cols-1 gap-4">
+        {items?.map((item) => (
+          <div
+            key={item._id}
+            className="bg-[#1a1a1a] p-4 border-l-4 border-[#a9e93f] flex flex-col md:flex-row justify-between items-start md:items-center gap-4"
+          >
+            <div className="flex-1">
+              {schema.map((field) => (
+                <div key={field.key} className="mb-1">
+                  <span className="text-gray-400 text-sm mr-2">
+                    {field.label}:
+                  </span>
+                  <span className="text-white">{item[field.key]}</span>
+                </div>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => handleEdit(item)}
+                className="px-4 py-2 border border-[#5c6eea] text-[#5c6eea] hover:bg-[#5c6eea] hover:text-white transition-colors text-sm"
+              >
+                Edit
+              </button>
+              <button
+                onClick={() => handleDelete(item._id)}
+                className="px-4 py-2 border border-red-500 text-red-500 hover:bg-red-500 hover:text-white transition-colors text-sm"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// New Generic REST Section Editor
+const RestSectionEditor = ({ title, endpoint, schema, token }) => {
+  const [items, setItems] = useState([]);
+  const [editingId, setEditingId] = useState(null);
+  const [formData, setFormData] = useState({});
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+  const onRefresh = () => setRefreshTrigger((prev) => prev + 1);
+
+  useEffect(() => {
+    const fetchItems = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/${endpoint}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await res.json();
+        if (data.success) setItems(data.data);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    fetchItems();
+  }, [endpoint, token, refreshTrigger]);
+
+  useEffect(() => {
+    const initialData = {};
+    schema.forEach((field) => (initialData[field.key] = ""));
+    setFormData(initialData);
+  }, [schema]);
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleEdit = (item) => {
+    setEditingId(item._id);
+    const editData = {};
+    schema.forEach((field) => {
+      if (field.type === "array-lines") {
+        editData[field.key] = Array.isArray(item[field.key])
+          ? item[field.key].join("\n")
+          : item[field.key] || "";
+      } else {
+        editData[field.key] = item[field.key] || "";
+      }
+    });
+    setFormData(editData);
+  };
+
+  const handleCancel = () => {
+    setEditingId(null);
+    const initialData = {};
+    schema.forEach((field) => (initialData[field.key] = ""));
+    setFormData(initialData);
+  };
+
+  const handleSubmit = async () => {
+    const url = editingId
+      ? `${API_BASE}/${endpoint}/${editingId}`
+      : `${API_BASE}/${endpoint}`;
+
+    const method = editingId ? "PUT" : "POST";
+
+    // Process data
+    const payload = { ...formData };
+    schema.forEach((field) => {
+      if (
+        field.type === "array-lines" &&
+        typeof payload[field.key] === "string"
+      ) {
+        payload[field.key] = payload[field.key]
+          .split("\n")
+          .filter((line) => line.trim() !== "");
+      }
+    });
+
+    try {
+      const res = await fetch(url, {
+        method: method,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (data.success) {
+        onRefresh();
+        handleCancel();
+      } else {
+        alert("Error: " + data.message);
+      }
+    } catch (err) {
+      alert("Network error");
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm("Are you sure?")) return;
+    try {
+      const res = await fetch(`${API_BASE}/${endpoint}/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (data.success) {
+        onRefresh();
+      } else {
+        alert("Error: " + data.message);
+      }
+    } catch (err) {
+      alert("Network error");
+    }
+  };
+
+  return (
+    <div className="mb-12">
+      <h3 className="text-2xl text-[#a9e93f] mb-6 capitalize font-['Press_Start_2P'] border-b-2 border-[#a9e93f] pb-2">
+        {title}
+      </h3>
+
+      {/* Form */}
+      <div className="bg-[#0b0b1e] border border-[#5c6eea] p-6 mb-8 shadow-[4px_4px_0_#5c6eea]">
+        <h4 className="text-white mb-4 text-xl">
+          {editingId ? "Edit Item" : "Add New Item"}
+        </h4>
+        <div className="grid grid-cols-1 gap-4 mb-4">
+          {schema.map((field) => (
+            <div key={field.key}>
+              <label className="block text-[#a9e93f] mb-2 text-sm uppercase">
+                {field.label}
+              </label>
+              {field.type === "textarea" || field.type === "array-lines" ? (
+                <textarea
+                  name={field.key}
+                  value={formData[field.key] || ""}
+                  onChange={handleChange}
+                  className="w-full bg-[#1a1a1a] text-white p-3 border border-[#5c6eea] focus:border-[#ce4df0] outline-none h-24"
+                  placeholder={
+                    field.type === "array-lines"
+                      ? "Enter each item on a new line"
+                      : ""
+                  }
+                />
+              ) : (
+                <input
+                  type="text"
+                  name={field.key}
+                  value={formData[field.key] || ""}
+                  onChange={handleChange}
+                  className="w-full bg-[#1a1a1a] text-white p-3 border border-[#5c6eea] focus:border-[#ce4df0] outline-none"
+                />
+              )}
+            </div>
+          ))}
+        </div>
+        <div className="flex gap-4">
+          <button
+            onClick={handleSubmit}
+            className="px-6 py-2 bg-[#ce4df0] text-white hover:bg-[#b035d0] transition-colors"
+          >
+            {editingId ? "Update" : "Add"}
+          </button>
+          {editingId && (
+            <button
+              onClick={handleCancel}
+              className="px-6 py-2 bg-gray-600 text-white hover:bg-gray-500 transition-colors"
+            >
+              Cancel
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* List */}
+      <div className="grid grid-cols-1 gap-4">
+        {items?.map((item) => (
+          <div
+            key={item._id}
+            className="bg-[#1a1a1a] p-4 border-l-4 border-[#a9e93f] flex flex-col justify-between gap-4"
+          >
+            <div className="flex-1">
+              {schema.map((field) => (
+                <div key={field.key} className="mb-2">
+                  <span className="text-gray-400 text-sm mr-2 block uppercase text-xs">
+                    {field.label}:
+                  </span>
+                  <div className="text-white">
+                    {field.type === "array-lines" &&
+                    Array.isArray(item[field.key]) ? (
+                      <ul className="list-disc pl-5">
+                        {item[field.key].map((line, i) => (
+                          <li key={i}>{line}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      item[field.key]
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => handleEdit(item)}
+                className="px-4 py-2 border border-[#5c6eea] text-[#5c6eea] hover:bg-[#5c6eea] hover:text-white transition-colors text-sm"
+              >
+                Edit
+              </button>
+              <button
+                onClick={() => handleDelete(item._id)}
+                className="px-4 py-2 border border-red-500 text-red-500 hover:bg-red-500 hover:text-white transition-colors text-sm"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// Problem Statement Editor
+const ProblemStatementEditor = ({ token }) => {
+  const collections = [1, 2];
+  const [data, setData] = useState({ 1: null, 2: null });
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+  const refresh = () => setRefreshTrigger((prev) => prev + 1);
+
+  useEffect(() => {
+    collections.forEach(async (num) => {
+      try {
+        const res = await fetch(`${API_BASE}/problem-statements/${num}`);
+        const json = await res.json();
+        if (json.success) setData((prev) => ({ ...prev, [num]: json.data }));
+      } catch (err) {
+        console.error(err);
+      }
+    });
+  }, [refreshTrigger]);
+
+  const updateTheme = async (num, currentData) => {
+    const newTheme = prompt("Enter new theme:", currentData?.theme || "");
+    if (newTheme === null) return;
+
+    try {
+      const res = await fetch(`${API_BASE}/problem-statements/${num}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          theme: newTheme,
+          ps: currentData?.ps || [],
+        }),
+      });
+      if ((await res.json()).success) refresh();
+    } catch (err) {
+      alert("Error updating theme");
+    }
+  };
+
+  const addProblem = async (num) => {
+    const title = prompt("Problem Title:");
+    if (!title) return;
+    const details = prompt("Problem Details:");
+    if (!details) return;
+
+    try {
+      const res = await fetch(
+        `${API_BASE}/problem-statements/${num}/problems`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ title, details }),
+        },
+      );
+      if ((await res.json()).success) refresh();
+    } catch (err) {
+      alert("Error adding problem");
+    }
+  };
+
+  const updateProblem = async (num, index, oldProblem) => {
+    const title = prompt("New Title:", oldProblem.title);
+    if (title === null) return;
+    const details = prompt("New Details:", oldProblem.details);
+    if (details === null) return;
+
+    try {
+      const res = await fetch(
+        `${API_BASE}/problem-statements/${num}/problems/${index}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ title, details }),
+        },
+      );
+      if ((await res.json()).success) refresh();
+    } catch (err) {
+      alert("Error updating problem");
+    }
+  };
+
+  const deleteProblem = async (num, index) => {
+    if (!confirm("Delete this problem?")) return;
+    try {
+      const res = await fetch(
+        `${API_BASE}/problem-statements/${num}/problems/${index}`,
+        {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
+      if ((await res.json()).success) refresh();
+    } catch (err) {
+      alert("Error deleting problem");
+    }
+  };
+
+  return (
+    <div className="mb-12">
+      <h3 className="text-2xl text-[#a9e93f] mb-6 font-['Press_Start_2P'] border-b-2 border-[#a9e93f] pb-2">
+        Problem Statements
+      </h3>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {collections.map((num) => (
+          <div
+            key={num}
+            className="bg-[#0b0b1e] border border-[#5c6eea] p-4 shadow-[4px_4px_0_#5c6eea]"
+          >
+            <div className="flex justify-between items-center mb-4 border-b border-gray-700 pb-2">
+              <h4 className="text-xl text-[#ce4df0]">Set {num}</h4>
+              <button
+                onClick={() => updateTheme(num, data[num])}
+                className="text-sm text-[#a9e93f] hover:underline"
+              >
+                Edit Theme
+              </button>
+            </div>
+
+            <div className="mb-4">
+              <span className="text-gray-400 text-sm">Theme: </span>
+              <span className="text-white text-lg block">
+                {data[num]?.theme || "No Theme Set"}
+              </span>
+            </div>
+
+            <div className="space-y-4 mb-4">
+              {data[num]?.ps?.map((p, idx) => (
+                <div
+                  key={idx}
+                  className="bg-[#1a1a1a] p-3 border-l-2 border-[#ce4df0]"
+                >
+                  <div className="flex justify-between items-start">
+                    <h5 className="text-[#a9e93f] font-bold">{p.title}</h5>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => updateProblem(num, idx, p)}
+                        className="text-xs text-[#5c6eea]"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => deleteProblem(num, idx)}
+                        className="text-xs text-red-500"
+                      >
+                        Del
+                      </button>
+                    </div>
+                  </div>
+                  <p className="text-gray-300 text-sm mt-1">{p.details}</p>
+                </div>
+              ))}
+              {(!data[num]?.ps || data[num].ps.length === 0) && (
+                <p className="text-gray-500 italic">No problems yet.</p>
+              )}
+            </div>
+
+            <button
+              onClick={() => addProblem(num)}
+              className="w-full py-2 bg-[#5c6eea] text-white hover:bg-[#4a5bc4] transition-colors text-sm"
+            >
+              + Add Problem
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const Login = ({ onLogin }) => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    try {
+      const res = await fetch(`${API_BASE}/admin/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        onLogin(data.data.token, data.data.admin);
+      } else {
+        setError(data.message || "Login failed");
+      }
+    } catch (err) {
+      setError("Network error. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#030402] flex items-center justify-center p-4 font-['VT323']">
+      <div className="w-full max-w-md bg-[#0b0b1e] border-2 border-[#ce4df0] p-8 shadow-[8px_8px_0_#ce4df0]">
+        <h2 className="text-3xl text-center text-white mb-8 font-['Press_Start_2P'] text-[#ce4df0]">
+          Admin Login
+        </h2>
+        {error && (
+          <div className="bg-red-500/10 border border-red-500 text-red-500 p-3 mb-4 text-center">
+            {error}
+          </div>
+        )}
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div>
+            <label className="block text-[#a9e93f] mb-2 font-['Press_Start_2P'] text-xs">
+              Email
+            </label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full bg-[#1a1a1a] text-white p-4 border border-[#5c6eea] focus:border-[#a9e93f] outline-none"
+              placeholder="admin@codebug.com"
+              required
+            />
+          </div>
+          <div>
+            <label className="block text-[#a9e93f] mb-2 font-['Press_Start_2P'] text-xs">
+              Password
+            </label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full bg-[#1a1a1a] text-white p-4 border border-[#5c6eea] focus:border-[#a9e93f] outline-none"
+              placeholder="password"
+              required
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-4 bg-[#5c6eea] text-white font-['Press_Start_2P'] text-sm hover:bg-[#4a5bc4] transition-colors disabled:opacity-50"
+          >
+            {loading ? "AUTHENTICATING..." : "LOGIN >"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+const App = () => {
+  const [token, setToken] = useState(null);
+  const [adminUser, setAdminUser] = useState(null);
+  const [activeTab, setActiveTab] = useState("teams");
+  const [teams, setTeams] = useState([]);
+  const [websiteData, setWebsiteData] = useState({});
+  const [loading, setLoading] = useState(false);
+
+  // Website Details State
+  const [detailsForm, setDetailsForm] = useState({
+    title: "",
+    short_details: "",
+    date_time: "",
+  });
+
+  useEffect(() => {
+    const storedToken = localStorage.getItem("adminToken");
+    const storedUser = localStorage.getItem("adminUser");
+    if (storedToken) {
+      setToken(storedToken);
+      if (storedUser) setAdminUser(JSON.parse(storedUser));
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!token) return;
+    if (activeTab === "teams") fetchTeams();
+    else fetchWebsiteData();
+  }, [activeTab, token]);
+
+  const handleLogin = (newToken, user) => {
+    setToken(newToken);
+    setAdminUser(user);
+    localStorage.setItem("adminToken", newToken);
+    localStorage.setItem("adminUser", JSON.stringify(user));
+  };
+
+  const handleLogout = () => {
+    setToken(null);
+    setAdminUser(null);
+    localStorage.removeItem("adminToken");
+    localStorage.removeItem("adminUser");
+  };
+
+  const fetchTeams = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/team/get-all`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (data.success) setTeams(data.data);
+      else if (res.status === 401) handleLogout(); // Session expired
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchWebsiteData = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/website-data/get`, {
+        method: "POST",
+      });
+      const data = await res.json();
+      if (data.success) {
+        setWebsiteData(data.data);
+        setDetailsForm({
+          title: data.data.title || "",
+          short_details: data.data.short_details || "",
+          date_time: data.data.date_time || "",
+        });
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDetailsUpdate = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/website-data/update`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(detailsForm),
+      });
+      const data = await res.json();
+      if (data.success) alert("Website details updated!");
+      else alert("Error: " + data.message);
+    } catch (err) {
+      alert("Error updating details");
+    }
+  };
+
+  const handleDeleteTeam = async (id) => {
+    if (
+      !window.confirm(
+        "Are you sure you want to delete this team? This action cannot be undone.",
+      )
+    )
+      return;
+
+    try {
+      const res = await fetch(`${API_BASE}/team/delete`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ id }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        // alert("Team deleted successfully"); // Optional: less intrusive UX is often better
+        fetchTeams();
+      } else {
+        alert("Error: " + data.message);
+      }
+    } catch (err) {
+      alert("Network error");
+    }
+  };
+
+  if (!token) {
+    return <Login onLogin={handleLogin} />;
+  }
+
+  return (
+    <div className="min-h-screen bg-[#030402] p-4 md:p-8 mt-20 font-['VT323']">
+      <div className="flex justify-between items-center mb-8">
+        <h1 className="text-3xl md:text-4xl font-bold text-white font-['Press_Start_2P'] text-[#ce4df0]">
+          Admin Dashboard
+        </h1>
+        <div className="flex gap-4">
+          <button
+            onClick={() => {
+              if (!teams.length) return alert("No teams to export");
+
+              // CSV Header
+              const headers = [
+                "Team Name",
+                "College",
+                "Leader Name",
+                "Leader Email",
+                "Leader Phone",
+                "Member 2 Name",
+                "Member 2 Email",
+                "Member 2 Phone",
+                "Member 3 Name",
+                "Member 3 Email",
+                "Member 3 Phone",
+                "Member 4 Name",
+                "Member 4 Email",
+                "Member 4 Phone",
+              ];
+
+              // CSV Rows
+              const rows = teams.map((team) =>
+                [
+                  team.team_name,
+                  team.college_name,
+                  team.leader?.name,
+                  team.leader?.email,
+                  team.leader?.phone,
+                  team.member2?.name,
+                  team.member2?.email,
+                  team.member2?.phone,
+                  team.member3?.name,
+                  team.member3?.email,
+                  team.member3?.phone,
+                  team.member4?.name,
+                  team.member4?.email,
+                  team.member4?.phone,
+                ]
+                  .map((field) => `"${field || ""}"`)
+                  .join(","),
+              );
+
+              // Combine and Download
+              const csvContent =
+                "data:text/csv;charset=utf-8," +
+                [headers.join(","), ...rows].join("\n");
+              const encodedUri = encodeURI(csvContent);
+              const link = document.createElement("a");
+              link.setAttribute("href", encodedUri);
+              link.setAttribute("download", "registered_teams.csv");
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+            }}
+            className="px-4 py-2 border border-[#a9e93f] text-[#a9e93f] hover:bg-[#a9e93f] hover:text-black font-['Press_Start_2P'] text-xs transition-colors"
+          >
+            EXPORT CSV
+          </button>
+          <button
+            onClick={handleLogout}
+            className="px-4 py-2 border border-red-500 text-red-500 hover:bg-red-500 hover:text-white font-['Press_Start_2P'] text-xs transition-colors"
+          >
+            LOGOUT
+          </button>
+        </div>
+      </div>
+
+      <div className="flex justify-center flex-wrap gap-4 mb-8">
+        <button
+          onClick={() => setActiveTab("teams")}
+          className={`px-6 py-3 border-2 ${activeTab === "teams" ? "bg-[#5c6eea] border-white text-white shadow-[4px_4px_0_white]" : "bg-black border-[#5c6eea] text-[#5c6eea]"} font-['Press_Start_2P'] text-xs transition-all`}
+        >
+          Registered Teams
+        </button>
+        <button
+          onClick={() => setActiveTab("content")}
+          className={`px-6 py-3 border-2 ${activeTab === "content" ? "bg-[#a9e93f] border-white text-black shadow-[4px_4px_0_white]" : "bg-black border-[#a9e93f] text-[#a9e93f]"} font-['Press_Start_2P'] text-xs transition-all`}
+        >
+          Website Content
+        </button>
+      </div>
+
+      {loading && (
+        <div className="text-center text-white text-2xl animate-pulse">
+          Loading...
+        </div>
+      )}
+
+      {!loading && activeTab === "teams" && (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          {teams.map((team) => (
+            <div
+              key={team._id}
+              className="bg-[#0b0b1e] border-2 border-[#5c6eea] p-6 shadow-[8px_8px_0_#5c6eea] flex flex-col gap-4 relative overflow-hidden group hover:border-[#a9e93f] hover:shadow-[8px_8px_0_#a9e93f] transition-all"
+            >
+              {/* Header */}
+              <div className="border-b border-gray-700 pb-4">
+                <h3
+                  className="text-2xl text-white font-['Press_Start_2P'] mb-2 truncate"
+                  title={team.team_name}
+                >
+                  {team.team_name}
+                </h3>
+                <p className="text-[#a9e93f] text-sm break-words">
+                  {team.college_name}
+                </p>
+              </div>
+
+              {/* Leader */}
+              <div className="bg-[#1a1a1a] p-3 border-l-4 border-[#ce4df0]">
+                <h4 className="text-[#ce4df0] text-xs font-bold uppercase mb-2">
+                  Team Leader
+                </h4>
+                <p className="text-white font-bold">{team.leader.name}</p>
+                <p className="text-gray-400 text-xs mt-1">
+                  {team.leader.email}
+                </p>
+                <p className="text-gray-400 text-xs">{team.leader.phone}</p>
+              </div>
+
+              {/* Members */}
+              <div className="space-y-3 flex-1">
+                {[team.member2, team.member3, team.member4]
+                  .filter((m) => m && m.name)
+                  .map((member, idx) => (
+                    <div
+                      key={idx}
+                      className="bg-[#1a1a1a] p-3 border-l-4 border-[#5c6eea]"
+                    >
+                      <h4 className="text-[#5c6eea] text-xs font-bold uppercase mb-1">
+                        Member {idx + 2}
+                      </h4>
+                      <p className="text-white text-sm">{member.name}</p>
+                      <p className="text-gray-400 text-xs mt-1">
+                        {member.email}
+                      </p>
+                      <p className="text-gray-400 text-xs">{member.phone}</p>
+                    </div>
+                  ))}
+                {[team.member2, team.member3, team.member4].filter(
+                  (m) => m && m.name,
+                ).length === 0 && (
+                  <p className="text-gray-500 text-xs italic text-center py-2">
+                    No other members
+                  </p>
+                )}
+              </div>
+
+              {/* Footer Actions */}
+              <div className="flex justify-between items-center mt-2 border-t border-gray-700 pt-4">
+                <span className="text-xs text-gray-500">
+                  ID: {team._id.slice(-6)}
+                </span>
+                <button
+                  onClick={() => handleDeleteTeam(team._id)}
+                  className="px-3 py-1 border border-red-500 text-red-500 hover:bg-red-500 hover:text-white text-xs font-['Press_Start_2P'] transition-colors"
+                >
+                  DELETE
+                </button>
+              </div>
+            </div>
+          ))}
+          {teams.length === 0 && (
+            <div className="col-span-full text-center text-gray-500 py-12">
+              No teams registered yet.
+            </div>
+          )}
+        </div>
+      )}
+
+      {!loading && activeTab === "content" && (
+        <div className="max-w-5xl mx-auto space-y-16">
+          {/* General Details */}
+          <div className="bg-[#0b0b1e] border-2 border-white p-6 shadow-[8px_8px_0_white]">
+            <h3 className="text-2xl text-white mb-6 font-['Press_Start_2P']">
+              General Info
+            </h3>
+            <div className="grid gap-4">
+              <div>
+                <label className="text-[#a9e93f]">Event Title</label>
+                <input
+                  value={detailsForm.title}
+                  onChange={(e) =>
+                    setDetailsForm({ ...detailsForm, title: e.target.value })
+                  }
+                  className="w-full bg-[#1a1a1a] text-white p-3 border border-gray-600 mt-2"
+                />
+              </div>
+              <div>
+                <label className="text-[#a9e93f]">Short Details</label>
+                <textarea
+                  value={detailsForm.short_details}
+                  onChange={(e) =>
+                    setDetailsForm({
+                      ...detailsForm,
+                      short_details: e.target.value,
+                    })
+                  }
+                  className="w-full bg-[#1a1a1a] text-white p-3 border border-gray-600 mt-2"
+                />
+              </div>
+              <div>
+                <label className="text-[#a9e93f]">
+                  Event Date (dd/mm/yyyy)
+                </label>
+                <input
+                  value={detailsForm.date_time}
+                  onChange={(e) =>
+                    setDetailsForm({
+                      ...detailsForm,
+                      date_time: e.target.value,
+                    })
+                  }
+                  className="w-full bg-[#1a1a1a] text-white p-3 border border-gray-600 mt-2"
+                />
+              </div>
+              <button
+                onClick={handleDetailsUpdate}
+                className="bg-[#5c6eea] text-white px-6 py-2 w-fit font-bold hover:bg-[#4a5bc4]"
+              >
+                Update General Info
+              </button>
+            </div>
+          </div>
+
+          {/* NEW SECTIONS */}
+
+          <RestSectionEditor
+            title="About Us"
+            endpoint="about-us"
+            token={token}
+            schema={[
+              { key: "title", label: "Title", type: "text" },
+              { key: "details", label: "Details", type: "textarea" },
+              { key: "url", label: "URL (optional)", type: "text" },
+            ]}
+          />
+
+          <RestSectionEditor
+            title="Events"
+            endpoint="events"
+            token={token}
+            schema={[
+              { key: "title", label: "Title", type: "text" },
+              {
+                key: "details",
+                label: "Details (one per line)",
+                type: "array-lines",
+              },
+              { key: "url", label: "URL (optional)", type: "text" },
+            ]}
+          />
+
+          <RestSectionEditor
+            title="Guidelines"
+            endpoint="guidelines"
+            token={token}
+            schema={[
+              { key: "title", label: "Title", type: "text" },
+              {
+                key: "details",
+                label: "Details (one per line)",
+                type: "array-lines",
+              },
+            ]}
+          />
+
+          <ProblemStatementEditor token={token} />
+
+          {/* EXISTING DYNAMIC SECTIONS */}
+          {Object.keys(SECTION_SCHEMAS).map((section) => (
+            <SectionEditor
+              key={section}
+              sectionName={section}
+              items={websiteData[section]}
+              onRefresh={fetchWebsiteData}
+              token={token}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default App;

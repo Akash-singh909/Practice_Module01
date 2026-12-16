@@ -1,0 +1,6 @@
+.page-wrapper {
+    /* Ensure a base background color in case WebGL fails or loads late */
+    background-color: #030402;
+    /* Font consistency */
+    font-family: 'Outfit', sans-serif;
+}
