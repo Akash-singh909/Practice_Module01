@@ -6,9 +6,14 @@ class EventsModel {
 
   // Get all events
   static async getAll() {
-    const db = getDB();
-    return await db.collection(this.collectionName).find().toArray();
-  }
+  const db = getDB();
+
+  return await db
+    .collection(this.collectionName)
+    .find()
+    .sort({ created_at: 1, _id: 1 })
+    .toArray();
+}
 
   // Get event by ID
   static async getById(id) {
