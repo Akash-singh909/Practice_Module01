@@ -4,7 +4,8 @@ import ReactGA from "react-ga";
 import { motion, AnimatePresence } from "framer-motion";
 import PageWrapper from "../ui/PageWrapper";
 
-const API_URL = "https://codebug-backend.vercel.app/api";
+const BASE_SERVER_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_URL = `${BASE_SERVER_URL.replace(/\/$/, "")}/api`;
 
 const Events = () => {
   const [eventsData, setEventsData] = useState([]);
