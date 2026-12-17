@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test tests/*.test.js"
   },
   "keywords": [],
   "author": "",
@@ -14,8 +14,14 @@
   "dependencies": {
     "bcrypt": "^6.0.0",
     "bcryptjs": "^3.0.3",
+<<<<<<< HEAD
     "dotenv": "^17.4.2",
+=======
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^17.2.3",
+>>>>>>> Team_Leader_L_A
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.6",
     "jsonwebtoken": "^9.0.3",
     "mongodb": "^7.0.0",
     "mongoose": "^7.8.17",

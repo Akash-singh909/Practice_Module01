@@ -14,6 +14,7 @@ const Set2 = React.lazy(() => import("./components/projects/set2.jsx"));
 const Judges = React.lazy(() => import("./components/judges/judges.jsx"));
 const About = React.lazy(() => import("./components/about/about.jsx"));
 const Register = React.lazy(() => import("./components/register/register.jsx"));
+const LeaderLogin = React.lazy(() => import("./components/leaderLogin/LeaderLogin.jsx"));
 
 // Initialize GA
 ReactGA.initialize("K6F7N5MR4K");
@@ -105,6 +106,15 @@ const AppRoutes = () => {
                         <div>
                             <Navbar />
                             <Register />
+                        </div>
+                    }
+                />
+                <Route
+                    path="/leader-login"
+                    element={
+                        <div>
+                            <Navbar />
+                            <LeaderLogin />
                         </div>
                     }
                 />

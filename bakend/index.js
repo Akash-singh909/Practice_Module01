@@ -2,27 +2,47 @@ const dns = require('dns');
 dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 const express = require('express');
+const cookieParser = require('cookie-parser');
 require('dotenv').config();
 const { connectDB } = require('./src/config/database');
 const apiRoutes = require('./src/routes/index');
 const errorHandler = require('./src/middleware/errorHandler');
+const LeaderAuthModel = require('./src/models/leaderAuth.model');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+app.set('trust proxy', 1);
+
+const allowedOrigins = (
+  process.env.ALLOWED_ORIGINS ||
+  'http://localhost:4444,http://localhost:5173,http://127.0.0.1:4444'
+)
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
-// CORS (optional)
+// CORS with credentialed HttpOnly cookie support
 app.use((req, res, next) => {
-  res.header('Access-Control-Allow-Origin', '*');
+  const origin = req.headers.origin;
+  if (origin && allowedOrigins.includes(origin)) {
+    res.header('Access-Control-Allow-Origin', origin);
+    res.header('Access-Control-Allow-Credentials', 'true');
+    res.header('Vary', 'Origin');
+  } else if (!origin) {
+    res.header('Access-Control-Allow-Origin', '*');
+  }
   res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') {
     return res.sendStatus(200);
   }
-  next();
+  return next();
 });
 
 // Routes
@@ -48,6 +68,9 @@ const startServer = async () => {
   try {
     // Connect to database
     await connectDB();
+
+    // Ensure auth indexes (unique leader email & TTL on revoked_tokens)
+    await LeaderAuthModel.ensureIndexes();
     
     // Start listening
     app.listen(PORT, () => {

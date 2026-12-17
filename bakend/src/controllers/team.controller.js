@@ -1,5 +1,11 @@
 const TeamModel = require('../models/team.model');
+const LeaderAuthModel = require('../models/leaderAuth.model');
 const sendEmail = require('../utils/sendEmail');
+const {
+  generateSystemPassword,
+  isValidEmail,
+  normalizeEmail,
+} = require('../utils/leaderPassword');
 
 class TeamController {
   // Get all teams
@@ -65,32 +71,65 @@ class TeamController {
         college_name
       } = req.body;
 
-      if (!team_name || !leader || !leader.name || !college_name) {
+      if (!team_name || !leader || !leader.name || !leader.email || !college_name) {
         return res.status(400).json({
           success: false,
-          message: 'Team name, leader name, and college name are required'
+          message: 'Team name, leader name, leader email, and college name are required'
         });
       }
 
+      if (!isValidEmail(leader.email)) {
+        return res.status(400).json({
+          success: false,
+          message: 'A valid team leader email address is required'
+        });
+      }
+
+      const normalizedLeaderEmail = normalizeEmail(leader.email);
+      const existingLeader = await LeaderAuthModel.findByEmail(normalizedLeaderEmail);
+      if (existingLeader) {
+        return res.status(409).json({
+          success: false,
+          message: 'A team leader with this email is already registered'
+        });
+      }
+
+      const systemGeneratedPassword = generateSystemPassword(12);
+
       const team = await TeamModel.create({
         team_name,
-        leader,
+        leader: {
+          ...leader,
+          email: normalizedLeaderEmail,
+        },
         member2,
         member3,
         member4,
         college_name
       });
 
-      // Send email to team members
       try {
-        // Collect all emails
-        const emails = [];
-        if (leader && leader.email) emails.push(leader.email);
-        if (member2 && member2.email) emails.push(member2.email);
-        if (member3 && member3.email) emails.push(member3.email);
-        if (member4 && member4.email) emails.push(member4.email);
+        await LeaderAuthModel.createLeaderAccount({
+          teamId: team._id,
+          teamName: team_name,
+          name: leader.name,
+          email: normalizedLeaderEmail,
+          phone: leader.phone,
+          plainPassword: systemGeneratedPassword,
+        });
+      } catch (leaderError) {
+        await TeamModel.delete(team._id.toString());
+        throw leaderError;
+      }
 
-        if (emails.length > 0) {
+      // Send confirmation email to team members & private credentials email to team leader
+      try {
+        const memberEmails = [];
+        if (member2 && member2.email) memberEmails.push(member2.email);
+        if (member3 && member3.email) memberEmails.push(member3.email);
+        if (member4 && member4.email) memberEmails.push(member4.email);
+
+        if (memberEmails.length > 0) {
           const message = `
             Dear ${team_name} Members,
             
@@ -127,12 +166,50 @@ class TeamController {
           `;
 
           await sendEmail({
-            email: emails.join(','),
+            email: memberEmails.join(','),
             subject: 'Registration Successful - CodeBug Hackathon',
             message: message,
             html: htmlMessage
           });
         }
+
+        const loginUrl = `${process.env.FRONTEND_URL || 'http://localhost:4444'}/leader-login`;
+        const leaderMessage = `
+          Dear ${leader.name},
+
+          Congratulations! Your team "${team_name}" (${college_name}) is registered for the CodeBug Hackathon.
+
+          Team Leader Login Credentials (Keep Private):
+          Registered Email: ${normalizedLeaderEmail}
+          System-Generated Password: ${systemGeneratedPassword}
+          Login Portal: ${loginUrl}
+
+          Best Regards,
+          CodeBug Hackathon Team
+        `;
+
+        const leaderHtml = `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 5px;">
+            <h2 style="color: #333;">Team Registration &amp; Leader Credentials</h2>
+            <p>Dear <strong>${leader.name}</strong>,</p>
+            <p>Your team <strong>${team_name}</strong> (${college_name}) has been registered for the <strong>CodeBug Hackathon</strong>.</p>
+            <div style="background-color: #f4f6ff; padding: 15px; border-left: 4px solid #5c6eea; border-radius: 4px; margin: 20px 0;">
+              <h3 style="margin-top: 0; color: #333;">Team Leader Portal Credentials</h3>
+              <p><strong>Registered Email:</strong> ${normalizedLeaderEmail}</p>
+              <p><strong>System-Generated Password:</strong> <code>${systemGeneratedPassword}</code></p>
+              <p><strong>Login URL:</strong> <a href="${loginUrl}">${loginUrl}</a></p>
+            </div>
+            <p style="font-size: 13px; color: #555;">Keep this password private. Only registered team leaders can access the Team Leader Portal.</p>
+            <p style="margin-top: 30px; font-size: 14px; color: #777;">Best Regards,<br>CodeBug Hackathon Team</p>
+          </div>
+        `;
+
+        await sendEmail({
+          email: normalizedLeaderEmail,
+          subject: 'Team Leader Login Credentials - CodeBug Hackathon',
+          message: leaderMessage,
+          html: leaderHtml
+        });
       } catch (emailError) {
         console.error('Email sending failed:', emailError);
         // We don't fail the request if email fails, but we log it

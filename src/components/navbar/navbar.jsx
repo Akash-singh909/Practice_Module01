@@ -47,6 +47,14 @@ const Navbar = () => {
     });
     navigate("/register");
   };
+  const handleLeaderLoginClick = () => {
+    ReactGA.event({
+      category: "Button",
+      action: "click",
+      label: "leader_login",
+    });
+    navigate("/leader-login");
+  };
   const handleScroll = (id) => {
     ReactGA.event({
       category: "Button",
@@ -130,6 +138,9 @@ const Navbar = () => {
             </li>
           </ul>
           <div className="last">
+            <h2 className="leader-login-nav">
+              <p onClick={handleLeaderLoginClick}>Leader Login</p>
+            </h2>
             <h2 className="register">
               <p onClick={handleRegisterClick}>Register</p>
             </h2>
@@ -149,6 +160,11 @@ const Navbar = () => {
               CODEBUG
             </div>
             <div className="last-mobile" style={{ display: 'flex', gap: '0.5rem' }}>
+              <h2 className="leader-login-mobile">
+                <a onClick={() => navigate("/leader-login")} className="cursor-pointer">
+                  Login
+                </a>
+              </h2>
               <h2 className="register-mobile">
                 <a onClick={() => navigate("/register")} className="cursor-pointer">
                   Register
