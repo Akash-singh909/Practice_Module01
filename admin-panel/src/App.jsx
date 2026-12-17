@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 
-const API_BASE =
-  import.meta.env.VITE_API_BASE_URL || "https://codebug-backend.vercel.app/api";
+const API_BASE = (
+  import.meta.env.VITE_API_BASE_URL || "https://codebug-backend.vercel.app/api"
+).replace(/\/$/, "");
 
 const SECTION_SCHEMAS = {
   schedule: [
@@ -46,7 +47,7 @@ const SectionEditor = ({ sectionName, items, onRefresh, token }) => {
     const initialData = {};
     schema.forEach((field) => (initialData[field.key] = ""));
     setFormData(initialData);
-  }, [schema]);
+  }, [sectionName]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -231,9 +232,10 @@ const RestSectionEditor = ({ title, endpoint, schema, token }) => {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = await res.json();
-        if (data.success) setItems(data.data);
+        if (data.success) setItems(Array.isArray(data.data) ? data.data : []);
+        else console.error(data.message || `Unable to load ${title}`);
       } catch (err) {
-        console.error(err);
+        console.error(`Unable to load ${title}:`, err);
       }
     };
     fetchItems();
@@ -243,7 +245,7 @@ const RestSectionEditor = ({ title, endpoint, schema, token }) => {
     const initialData = {};
     schema.forEach((field) => (initialData[field.key] = ""));
     setFormData(initialData);
-  }, [schema]);
+  }, [endpoint]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -717,7 +719,13 @@ const App = () => {
     const storedUser = localStorage.getItem("adminUser");
     if (storedToken) {
       setToken(storedToken);
-      if (storedUser) setAdminUser(JSON.parse(storedUser));
+      if (storedUser) {
+        try {
+          setAdminUser(JSON.parse(storedUser));
+        } catch {
+          localStorage.removeItem("adminUser");
+        }
+      }
     }
   }, []);
 
@@ -791,8 +799,10 @@ const App = () => {
         body: JSON.stringify(detailsForm),
       });
       const data = await res.json();
-      if (data.success) alert("Website details updated!");
-      else alert("Error: " + data.message);
+      if (data.success) {
+        alert("Website details updated!");
+        await fetchWebsiteData();
+      } else alert("Error: " + (data.message || "Update failed"));
     } catch (err) {
       alert("Error updating details");
     }
@@ -878,7 +888,9 @@ const App = () => {
                   team.member4?.email,
                   team.member4?.phone,
                 ]
-                  .map((field) => `"${field || ""}"`)
+                  .map(
+                    (field) => `"${String(field ?? "").replace(/"/g, '""')}"`,
+                  )
                   .join(","),
               );
 
@@ -953,11 +965,15 @@ const App = () => {
                 <h4 className="text-[#ce4df0] text-xs font-bold uppercase mb-2">
                   Team Leader
                 </h4>
-                <p className="text-white font-bold">{team.leader.name}</p>
-                <p className="text-gray-400 text-xs mt-1">
-                  {team.leader.email}
+                <p className="text-white font-bold">
+                  {team.leader?.name || "—"}
                 </p>
-                <p className="text-gray-400 text-xs">{team.leader.phone}</p>
+                <p className="text-gray-400 text-xs mt-1">
+                  {team.leader?.email || "—"}
+                </p>
+                <p className="text-gray-400 text-xs">
+                  {team.leader?.phone || "—"}
+                </p>
               </div>
 
               {/* Members */}
@@ -991,7 +1007,7 @@ const App = () => {
               {/* Footer Actions */}
               <div className="flex justify-between items-center mt-2 border-t border-gray-700 pt-4">
                 <span className="text-xs text-gray-500">
-                  ID: {team._id.slice(-6)}
+                  ID: {String(team._id || "").slice(-6) || "—"}
                 </span>
                 <button
                   onClick={() => handleDeleteTeam(team._id)}
