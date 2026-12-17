@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 
-const API_BASE = "https://codebug-backend.vercel.app/api";
+const API_BASE =
+  import.meta.env.VITE_API_BASE_URL || "https://codebug-backend.vercel.app/api";
 
 const SECTION_SCHEMAS = {
   schedule: [
