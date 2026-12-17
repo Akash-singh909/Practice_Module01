@@ -2,12 +2,28 @@ import React, { useEffect, useState } from "react";
 import "./guidelines.css";
 import { motion } from "framer-motion";
 import PageWrapper from "../ui/PageWrapper";
+import NeonIcon from "../ui/NeonIcon";
 
-const BASE_SERVER_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:5000";
+const BASE_SERVER_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 const API_URL = `${BASE_SERVER_URL.replace(/\/$/, "")}/api`;
 
-const icons = ["👥", "💻", "⏰", "🏆", "🤝", "📋", "🚀", "💡"];
+const GUIDELINE_ICONS = [
+  "users",
+  "laptop",
+  "clock",
+  "trophy",
+  "handshake",
+  "clipboard",
+  "rocket",
+  "lightbulb",
+  "landmark",
+  "sparkles",
+  "pin",
+];
+
+const getGuidelineIcon = (index) => {
+  return GUIDELINE_ICONS[index % GUIDELINE_ICONS.length];
+};
 
 const Guidelines = () => {
   const [guidelinesData, setGuidelinesData] = useState([]);
@@ -145,9 +161,9 @@ const Guidelines = () => {
                   <div className="absolute bottom-0 right-0 w-2 h-2 bg-[#5c6eea] group-hover:bg-[#a9e93f]" />
 
                   <div className="flex items-center gap-4 mb-6 border-b border-white/10 pb-4">
-                    <span className="text-3xl">
-                      {icons[index % icons.length]}
-                    </span>
+                    <div className="text-[#ce4df0] drop-shadow-[0_0_10px_rgba(206,77,240,0.5)] transition-all duration-300 group-hover:text-[#a9e93f] group-hover:scale-110">
+                      <NeonIcon name={getGuidelineIcon(index)} size={34} />
+                    </div>
 
                     <h2 className="text-xl md:text-2xl text-white font-['Outfit'] tracking-wide group-hover:text-[#a9e93f] transition-colors">
                       {section.title}

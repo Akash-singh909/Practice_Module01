@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import ReactGA from "react-ga";
 import { motion } from "framer-motion";
 import PageWrapper from "../ui/PageWrapper";
+import NeonIcon from "../ui/NeonIcon";
 import "./about.css";
 
 const BASE_SERVER_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
@@ -134,15 +135,17 @@ const About = () => {
                         className={`flex-shrink-0 w-full md:w-1/3 h-64 bg-black/50 rounded-xl border border-[#a9e93f]/30 flex items-center justify-center relative overflow-hidden group-hover:border-[#a9e93f] transition-colors`}
                       >
                         <div className="absolute inset-0 bg-[url('/images/topography.svg')] opacity-20 bg-repeat"></div>
-                        <span className="text-6xl">
-                          {index === 0
-                            ? "🚀"
-                            : index === 1
-                              ? "🏛️"
-                              : index === 2
-                                ? "✨"
-                                : "📌"}
-                        </span>
+                        <div className="relative z-10 text-[#a9e93f] drop-shadow-[0_0_15px_rgba(169,233,63,0.5)]">
+                          <NeonIcon
+                            name={
+                              ["rocket", "landmark", "sparkles", "pin"][
+                                index % 4
+                              ]
+                            }
+                            size={76}
+                            className="transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6"
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
