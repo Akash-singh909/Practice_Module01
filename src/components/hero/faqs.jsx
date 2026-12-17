@@ -2,12 +2,13 @@ import React, { useState, useEffect } from "react";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import "./faqs.css";
 import ReactGA from "react-ga";
+import { API_BASE_URL } from "../../config/api";
 
 const faqs = () => {
   const [items, setItems] = useState([]);
 
   useEffect(() => {
-    fetch('https://codebug-backend.vercel.app/api/website-data/section/get-all', {
+    fetch(`${API_BASE_URL}/website-data/section/get-all`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ section: "faqs" })

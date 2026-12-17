@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import "./agenda.css";
+import { API_BASE_URL } from "../../config/api";
 
 const Agenda = () => {
   const [items, setItems] = useState([]);
 
   useEffect(() => {
-    fetch('https://codebug-backend.vercel.app/api/website-data/section/get-all', {
+    fetch(`${API_BASE_URL}/website-data/section/get-all`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ section: "agenda" })

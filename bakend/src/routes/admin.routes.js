@@ -1,8 +1,9 @@
-
 const express = require('express');
 const router = express.Router();
 const AdminController = require('../controllers/admin.controller');
+const AdminModel = require('../models/admin.model');
 const authMiddleware = require('../middleware/auth');
+const { adminAuthRateLimiter } = require('../middleware/rateLimiters');
 const { getDB } = require('../config/database');
 const bcrypt = require('bcryptjs');
 
@@ -51,11 +52,26 @@ router.post('/reset-password-temporary', async (req, res) => {
   }
 });
 
-// Public routes
-router.post('/signup', (req, res) => AdminController.signup(req, res));
-router.post('/login', (req, res) => AdminController.login(req, res));
 
-// Protected routes
+/**
+ * Signup is open only while no admin exists (to bootstrap the first admin).
+ * After that, only an authenticated admin can create additional admins.
+ */
+const signupGuard = async (req, res, next) => {
+  try {
+    const adminCount = await AdminModel.count();
+    if (adminCount === 0) return next();
+    return authMiddleware(req, res, next);
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// Public routes
+router.post('/login', adminAuthRateLimiter, (req, res) => AdminController.login(req, res));
+router.post('/signup', adminAuthRateLimiter, signupGuard, (req, res) => AdminController.signup(req, res));
+
+// Protected routes (admin authentication required)
 router.post('/profile', authMiddleware, (req, res) => AdminController.getProfile(req, res));
 router.post('/get-all', authMiddleware, (req, res) => AdminController.getAll(req, res));
 

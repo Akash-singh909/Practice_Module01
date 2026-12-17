@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import PageWrapper from "../ui/PageWrapper";
 import GlobalLoader from "../ui/GlobalLoader";
 import {
@@ -145,12 +146,30 @@ const ALERT_STYLES = {
 };
 
 const LeaderLogin = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
   const [fieldErrors, setFieldErrors] = useState({ email: "", password: "" });
-  const [alert, setAlert] = useState(null); // { variant, icon, title, desc }
+  const [alert, setAlert] = useState(() =>
+    location.state?.reason === "expired"
+      ? {
+          variant: "warning",
+          icon: "Warning",
+          title: "Session expired",
+          desc: "Your session has ended. Please sign in again to open your team dashboard.",
+        }
+      : location.state?.reason === "logged_out"
+        ? {
+            variant: "success",
+            icon: "Success",
+            title: "Signed out",
+            desc: "You have been signed out securely.",
+          }
+        : null
+  ); // { variant, icon, title, desc }
 
   const [attemptsRemaining, setAttemptsRemaining] = useState(MAX_ATTEMPTS);
   const [lockoutSeconds, setLockoutSeconds] = useState(0);
@@ -179,6 +198,10 @@ const LeaderLogin = () => {
     };
   }, []);
 
+  useEffect(() => {
+    document.title = "Team Leader Login | CodeBug Hackathon";
+  }, []);
+
   // Check for an existing HttpOnly cookie session on mount
   useEffect(() => {
     let isMounted = true;
@@ -190,18 +213,9 @@ const LeaderLogin = () => {
 
         const user = res?.data?.leader || res?.data?.user || res?.data;
         if (user?.email) {
-          const ttl =
-            typeof res?.data?.expiresInSeconds === "number"
-              ? res.data.expiresInSeconds
-              : DEFAULT_TOKEN_TTL_SECONDS;
-          setSession({
-            email: user.email,
-            role: user.role || "team_leader",
-            leaderName: user.name || user.leaderName || "",
-            teamName: user.team_name || user.teamName || "",
-            isPreview: false,
-          });
-          setTokenTtlSeconds(ttl);
+          // Already signed in: go straight to the team dashboard
+          navigate("/dashboard", { replace: true });
+          return;
         }
       } catch (err) {
         if (!isMounted) return;
@@ -295,25 +309,14 @@ const LeaderLogin = () => {
     setAlert(null);
 
     try {
-      const res = await loginLeader({ email, password });
-      const user = res?.data?.leader || res?.data?.user || res?.data || {};
-      const ttl =
-        typeof res?.data?.expiresInSeconds === "number"
-          ? res.data.expiresInSeconds
-          : DEFAULT_TOKEN_TTL_SECONDS;
+      await loginLeader({ email, password });
 
       setAttemptsRemaining(MAX_ATTEMPTS);
       setPassword("");
 
       triggerLoaderTransition(() => {
-        setSession({
-          email: user.email || email.trim().toLowerCase(),
-          role: user.role || "team_leader",
-          leaderName: user.name || user.leaderName || "",
-          teamName: user.team_name || user.teamName || "",
-          isPreview: false,
-        });
-        setTokenTtlSeconds(ttl);
+        // Authenticated: redirect to the personalised team dashboard
+        navigate("/dashboard", { replace: true });
       });
     } catch (err) {
       if (err.status === 429) {

@@ -1,12 +1,13 @@
 import "./schedule.css";
 import React, { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
+import { API_BASE_URL } from "../../config/api";
 
 const Schedule = () => {
   const [scheduleItems, setScheduleItems] = React.useState([]);
 
   React.useEffect(() => {
-    fetch('https://codebug-backend.vercel.app/api/website-data/section/get-all', {
+    fetch(`${API_BASE_URL}/website-data/section/get-all`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ section: "schedule" })

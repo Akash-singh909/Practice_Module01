@@ -1,6 +1,8 @@
 
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+
+import { API_BASE_URL as API_BASE } from "../../config/api";
 import { useNavigate } from "react-router-dom";
 
 const Notification = ({ message, type, onClose }) => (
@@ -213,7 +215,7 @@ const Register = () => {
                     college_name: formData.collegeName
                 };
 
-                const response = await fetch('https://codebug-backend.vercel.app/api/team/create', {
+                const response = await fetch(`${API_BASE}/team/create`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

@@ -12,6 +12,7 @@ import { ReactComponent as Location } from "../../assets/location.svg";
 import { ReactComponent as ArrowRightWhite } from "../../assets/arrow-right-white.svg";
 import { ReactComponent as ArrowRightBlack } from "../../assets/arrow-right-black.svg";
 import CountdownTimer from "./CountdownTimer";
+import { API_BASE_URL } from "../../config/api";
 
 // Lazy Load Heavy Components
 const Agenda = React.lazy(() => import("./agenda"));
@@ -26,7 +27,7 @@ const Hero = () => {
   });
 
   useEffect(() => {
-    fetch('https://codebug-backend.vercel.app/api/website-data/get', {
+    fetch(`${API_BASE_URL}/website-data/get`, {
       method: "POST",
       headers: { "Content-Type": "application/json" }
     })
@@ -229,10 +230,16 @@ const Hero = () => {
               <p
                 className="text2"
                 onClick={() => handleCardClicks("/guidelines")}
+                role="link"
+                tabIndex={0}
+                onKeyDown={(e) => e.key === "Enter" && handleCardClicks("/guidelines")}
               >
                 Guidelines <ArrowRightWhite className="arrow-right-icon" />
               </p>
-              <p className="text3" onClick={() => handleCardClicks("/events")}>
+              <p className="text3" onClick={() => handleCardClicks("/events")}
+                role="link"
+                tabIndex={0}
+                onKeyDown={(e) => e.key === "Enter" && handleCardClicks("/events")}>
                 Events <ArrowRightWhite className="arrow-right-icon" />
               </p>
             </motion.div>
@@ -246,11 +253,17 @@ const Hero = () => {
               <h3 className="text4">
                 Information Details <Info className="info-icon" />
               </h3>
-              <p className="text5" onClick={() => handleCardClicks("/about")}>
-                About
+              <p className="text5" onClick={() => handleCardClicks("/info")}
+                role="link"
+                tabIndex={0}
+                onKeyDown={(e) => e.key === "Enter" && handleCardClicks("/info")}>
+                Event Info &amp; About
                 <ArrowRightWhite className="arrow-right-icon" />
               </p>
-              <p className="text6" onClick={() => handleCardClicks("/judges")}>
+              <p className="text6" onClick={() => handleCardClicks("/judges")}
+                role="link"
+                tabIndex={0}
+                onKeyDown={(e) => e.key === "Enter" && handleCardClicks("/judges")}>
                 Judge Panel
                 <ArrowRightWhite className="arrow-right-icon" />
               </p>
@@ -264,8 +277,11 @@ const Hero = () => {
               <div className="flex justify-items-start">
                 <h3 className="text7">Problem Statements</h3>
               </div>
-              <p className="text8" onClick={() => handleCardClicks("/set1")}>
-                Collection 1 <ArrowRightBlack className="arrow-right-icon" />
+              <p className="text8" onClick={() => handleCardClicks("/problem-statements")}
+                role="link"
+                tabIndex={0}
+                onKeyDown={(e) => e.key === "Enter" && handleCardClicks("/problem-statements")}>
+                View Set 1 &amp; Set 2 <ArrowRightBlack className="arrow-right-icon" />
               </p>
 
             </motion.div>

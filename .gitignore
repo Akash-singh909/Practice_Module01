@@ -25,3 +25,6 @@ dist-ssr
 .env
 .env.local
 sheets_creds.json
+
+# Local email outbox (contains one-time passwords)
+dev-outbox/

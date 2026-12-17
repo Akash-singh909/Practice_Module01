@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import "./hero.css";
+import { API_BASE_URL } from "../../config/api";
 
 const CountdownTimer = () => {
     const [countdown, setCountdown] = useState({
@@ -48,7 +49,7 @@ const CountdownTimer = () => {
             interval = setInterval(update, 1000);
         };
 
-        fetch('https://codebug-backend.vercel.app/api/website-data/get', {
+        fetch(`${API_BASE_URL}/website-data/get`, {
             method: "POST",
             headers: { "Content-Type": "application/json" }
         })

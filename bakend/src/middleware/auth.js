@@ -1,8 +1,13 @@
 const jwt = require('jsonwebtoken');
 
+/**
+ * Admin-only authentication.
+ * Expects `Authorization: Bearer <token>` issued by /api/admin/login.
+ * Tokens for other roles (e.g. team_leader session JWTs, which share the same
+ * signing secret) are rejected so they cannot be replayed against admin routes.
+ */
 const authMiddleware = (req, res, next) => {
   try {
-    // Get token from header
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -12,16 +17,18 @@ const authMiddleware = (req, res, next) => {
       });
     }
 
-    // Extract token
     const token = authHeader.split(' ')[1];
-
-    // Verify token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    // Attach admin info to request
-    req.admin = decoded;
+    if (!decoded || decoded.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Access denied. Admin privileges required.'
+      });
+    }
 
-    next();
+    req.admin = decoded;
+    return next();
   } catch (error) {
     if (error.name === 'TokenExpiredError') {
       return res.status(401).json({
@@ -37,7 +44,7 @@ const authMiddleware = (req, res, next) => {
       });
     }
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: 'Authentication failed.'
     });

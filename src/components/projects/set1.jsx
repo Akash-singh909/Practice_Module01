@@ -3,6 +3,7 @@ import "./projects.css";
 import ReactGA from "react-ga";
 import { motion, AnimatePresence } from "framer-motion";
 import PageWrapper from "../ui/PageWrapper";
+import { API_BASE_URL } from "../../config/api";
 
 const CATEGORY_ORDER = [
   "SMART AUTOMATION",
@@ -368,6 +369,15 @@ const ProjectCard = ({ project, isOpen, onClick }) => {
     <motion.div
       layout
       onClick={onClick}
+      role="button"
+      tabIndex={0}
+      aria-expanded={isOpen}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
+      }}
       className={`cursor-pointer overflow-hidden border-2 transition-all duration-300 relative
                 ${
                   isOpen
@@ -436,7 +446,10 @@ const ProjectCard = ({ project, isOpen, onClick }) => {
   );
 };
 
-const Set1 = () => {
+const Wrapper = ({ embedded, children }) =>
+  embedded ? <>{children}</> : <PageWrapper className="pt-24 pb-12">{children}</PageWrapper>;
+
+const Set1 = ({ embedded = false }) => {
   const [projects, setProjects] = useState([]);
   const [theme, setTheme] = useState("");
   const [loading, setLoading] = useState(true);
@@ -448,8 +461,8 @@ const Set1 = () => {
   );
 
   useEffect(() => {
-    document.title = "Projects - Set 1";
-    fetch("https://codebug-backend.vercel.app/api/problem-statements/1")
+    if (!embedded) document.title = "Projects - Set 1";
+    fetch(`${API_BASE_URL}/problem-statements/1`)
       .then((res) => res.json())
       .then((data) => {
         const apiPs = data?.success && data?.data?.ps ? data.data.ps : [];
@@ -486,8 +499,9 @@ const Set1 = () => {
       : categorySections.filter(([cat]) => cat === selectedCategory);
 
   return (
-    <PageWrapper className="pt-24 pb-12">
+    <Wrapper embedded={embedded}>
       <div className="parent-software max-w-[90%] mx-auto flex flex-col gap-10">
+        {!embedded && (
         <motion.div
           initial={{ y: -30, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -505,6 +519,7 @@ const Set1 = () => {
             OWN/UNIQUE PROBLEM STATEMENTS ARE ALSO WELCOMED
           </p>
         </motion.div>
+        )}
 
         {!loading && categorySections.length > 0 && (
           <div className="flex flex-wrap justify-center gap-3">
@@ -580,7 +595,7 @@ const Set1 = () => {
           ))}
         </div>
       </div>
-    </PageWrapper>
+    </Wrapper>
   );
 };
 

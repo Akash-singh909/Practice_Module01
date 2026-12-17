@@ -5,12 +5,13 @@ import Contact from "./contact";
 import Faqs from "./faqs";
 import Convener from "./convener";
 import Coordinators from "./coordinators";
+import { API_BASE_URL } from "../../config/api";
 
 const Sponsors = () => {
   const [items, setItems] = useState([]);
 
   useEffect(() => {
-    fetch('https://codebug-backend.vercel.app/api/website-data/section/get-all', {
+    fetch(`${API_BASE_URL}/website-data/section/get-all`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ section: "sponsors" })

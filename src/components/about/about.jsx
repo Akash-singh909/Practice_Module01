@@ -4,10 +4,14 @@ import { motion } from "framer-motion";
 import PageWrapper from "../ui/PageWrapper";
 import "./about.css";
 
-const BASE_SERVER_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
-const API_URL = `${BASE_SERVER_URL.replace(/\/$/, "")}/api`;
+import { API_BASE_URL as API_URL } from "../../config/api";
 
-const About = () => {
+const Wrapper = ({ embedded, children }) =>
+  embedded ? <>{children}</> : <PageWrapper className="pt-24 pb-12 min-h-screen">{children}</PageWrapper>;
+
+const About = ({ embedded = false }) => {
+  const HeadingTag = embedded ? "h2" : "h1";
+  const SectionTag = embedded ? "h3" : "h2";
   const [aboutData, setAboutData] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -17,11 +21,11 @@ const About = () => {
       action: "click",
       label: webLink,
     });
-    window.open(webLink, "_blank");
+    window.open(webLink, "_blank", "noopener,noreferrer");
   };
 
   useEffect(() => {
-    document.title = "About Us";
+    if (!embedded) document.title = "About Us";
     fetch(`${API_URL}/about-us`)
       .then((res) => res.json())
       .then((data) => {
@@ -55,10 +59,10 @@ const About = () => {
   };
 
   return (
-    <PageWrapper className="pt-24 pb-12 min-h-screen">
+    <Wrapper embedded={embedded}>
       <div
         id="about"
-        className="w-full max-w-7xl mx-auto px-4 md:px-8 space-y-20"
+        className={`w-full max-w-7xl mx-auto px-4 md:px-8 ${embedded ? "space-y-12" : "space-y-20"}`}
       >
         {/* Header Section */}
         <motion.div
@@ -68,9 +72,9 @@ const About = () => {
           variants={fadeIn}
           className="text-center space-y-4"
         >
-          <h1 className="text-4xl md:text-6xl text-[#ce4df0] font-['Outfit']">
+          <HeadingTag className={`${embedded ? "text-3xl md:text-5xl" : "text-4xl md:text-6xl"} text-[#ce4df0] font-['Outfit']`}>
             WHO WE ARE
-          </h1>
+          </HeadingTag>
           <div className="w-24 h-1 bg-[#a9e93f] mx-auto mt-6" />
         </motion.div>
 
@@ -117,7 +121,14 @@ const About = () => {
                       <div
                         className={`flex-1 space-y-6 ${!isEven ? "text-right" : ""}`}
                       >
-                        <h2
+                        <SectionTag
+                          {...(item.url
+                            ? {
+                                role: "link",
+                                tabIndex: 0,
+                                onKeyDown: (e) => e.key === "Enter" && handleWebClicks(item.url),
+                              }
+                            : {})}
                           className={`text-2xl md:text-3xl text-[#a9e93f] font-['Outfit'] leading-tight ${item.url ? "cursor-pointer hover:underline decoration-2 underline-offset-8" : ""}`}
                           onClick={() => item.url && handleWebClicks(item.url)}
                         >
@@ -125,7 +136,7 @@ const About = () => {
                             0{index + 1}. SECTION
                           </span>
                           {item.title} {item.url && "↗"}
-                        </h2>
+                        </SectionTag>
                         <p className="text-[#e0e0e0] font-['Outfit'] text-lg md:text-xl leading-relaxed whitespace-pre-wrap">
                           {item.details}
                         </p>
@@ -151,7 +162,7 @@ const About = () => {
             })}
         </motion.div>
       </div>
-    </PageWrapper>
+    </Wrapper>
   );
 };
 

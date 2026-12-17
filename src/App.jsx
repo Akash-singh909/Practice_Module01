@@ -1,5 +1,5 @@
 import React, { useState, useEffect, Suspense } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import ReactGA from "react-ga";
 import Error from "./error.jsx";
 import { Navbar } from "./components";
@@ -9,12 +9,12 @@ import GlobalLoader from "./components/ui/GlobalLoader";
 const Hero = React.lazy(() => import("./components/hero/hero.jsx"));
 const Events = React.lazy(() => import("./components/events/events.jsx"));
 const Guidelines = React.lazy(() => import("./components/guidelines/guildelines.jsx"));
-const Set1 = React.lazy(() => import("./components/projects/set1.jsx"));
-const Set2 = React.lazy(() => import("./components/projects/set2.jsx"));
+const ProblemStatements = React.lazy(() => import("./components/projects/ProblemStatements.jsx"));
 const Judges = React.lazy(() => import("./components/judges/judges.jsx"));
-const About = React.lazy(() => import("./components/about/about.jsx"));
+const Info = React.lazy(() => import("./components/info/Info.jsx"));
 const Register = React.lazy(() => import("./components/register/register.jsx"));
 const LeaderLogin = React.lazy(() => import("./components/leaderLogin/LeaderLogin.jsx"));
+const Dashboard = React.lazy(() => import("./components/dashboard/Dashboard.jsx"));
 
 // Initialize GA
 ReactGA.initialize("K6F7N5MR4K");
@@ -65,32 +65,27 @@ const AppRoutes = () => {
                     }
                 />
                 <Route
-                    path="/set2"
-                    element={
-                        <div className="set2-bg">
-                            <Navbar />
-                            <Set2 />
-                        </div>
-                    }
-                />
-                <Route
-                    path="/set1"
+                    path="/problem-statements"
                     element={
                         <div className="set1-bg">
                             <Navbar />
-                            <Set1 />
+                            <ProblemStatements />
                         </div>
                     }
                 />
                 <Route
-                    path="/about"
+                    path="/info"
                     element={
                         <div>
                             <Navbar />
-                            <About />
+                            <Info />
                         </div>
                     }
                 />
+                {/* Old addresses keep working */}
+                <Route path="/set1" element={<Navigate to="/problem-statements" replace />} />
+                <Route path="/set2" element={<Navigate to="/problem-statements?set=2" replace />} />
+                <Route path="/about" element={<Navigate to="/info" replace />} />
                 <Route
                     path="/judges"
                     element={
@@ -106,6 +101,15 @@ const AppRoutes = () => {
                         <div>
                             <Navbar />
                             <Register />
+                        </div>
+                    }
+                />
+                <Route
+                    path="/dashboard"
+                    element={
+                        <div>
+                            <Navbar />
+                            <Dashboard />
                         </div>
                     }
                 />

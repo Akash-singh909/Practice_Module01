@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 
-const API_BASE = "https://codebug-backend.vercel.app/api";
+import { API_BASE_URL as API_BASE } from "../../config/api";
 
 const SECTION_SCHEMAS = {
     schedule: [

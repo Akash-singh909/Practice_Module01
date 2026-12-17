@@ -72,6 +72,12 @@ class AdminModel {
     return await this.getById(id);
   }
 
+  // Count admins (used to allow bootstrapping the very first admin only)
+  static async count() {
+    const db = getDB();
+    return await db.collection(this.collectionName).countDocuments({});
+  }
+
   // Get all admins
   static async getAll() {
     const db = getDB();

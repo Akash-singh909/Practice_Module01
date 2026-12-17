@@ -1,204 +1,202 @@
-import React from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import "./navbar.css";
-import {
-  InstagramOutlined,
-  InstagramFilled,
-
-} from "@ant-design/icons";
 import { SocialIcon } from "react-social-icons";
 import { ReactComponent as Grid } from "../../assets/navgrid.svg";
 import ReactGA from "react-ga";
-import { motion, useScroll, useSpring } from "framer-motion";
+
+// Website pages (real routes)
+const PAGE_LINKS = [
+  { to: "/", label: "Home", end: true },
+  { to: "/events", label: "Events" },
+  { to: "/guidelines", label: "Guidelines" },
+  { to: "/problem-statements", label: "Problem Statements", short: "Problems" },
+  { to: "/info", label: "Info" },
+];
+
+// Sections on the Home page
+const SECTION_LINKS = [
+  { id: "#schedule", label: "Schedule" },
+  { id: "#faqs", label: "FAQs" },
+  { id: "#contact", label: "Contact" },
+];
+
+const track = (category, label) => {
+  try {
+    ReactGA.event({ category, action: "click", label });
+  } catch {
+    /* analytics unavailable */
+  }
+};
 
 const Navbar = () => {
   const navigate = useNavigate();
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001,
-  });
+  const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  const handleInsta = () => {
-    ReactGA.event({
-      category: "Social Icon",
-      action: "click",
-      label: "Instagram",
-    });
-    window.open("https://www.instagram.com/sahyog_college_it?igsh=MXc2YWFjYzR3MGV5Yg==");
+  // Close the mobile menu whenever the page changes
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  // Scroll to a Home-page section when arriving with a #hash (e.g. /#faqs)
+  useEffect(() => {
+    if (location.pathname !== "/" || !location.hash) return undefined;
+    const timer = setTimeout(() => {
+      document.querySelector(location.hash)?.scrollIntoView({ behavior: "smooth" });
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [location.pathname, location.hash]);
+
+  const openExternal = (label, url) => {
+    track("Social Icon", label);
+    window.open(url, "_blank", "noopener,noreferrer");
   };
 
-  const handleYt = () => {
-    ReactGA.event({
-      category: "Social Icon",
-      action: "click",
-      label: "Youtube",
-    });
-    window.open("https://www.youtube.com/@SahyogCollege");
-  };
-
-
-  const handleRegisterClick = () => {
-    ReactGA.event({
-      category: "Button",
-      action: "click",
-      label: "register",
-    });
-    navigate("/register");
-  };
-  const handleLeaderLoginClick = () => {
-    ReactGA.event({
-      category: "Button",
-      action: "click",
-      label: "leader_login",
-    });
-    navigate("/leader-login");
-  };
-  const handleScroll = (id) => {
-    ReactGA.event({
-      category: "Button",
-      action: "click",
-      label: `${id} - Navbar`,
-    });
-    if (window.location.pathname != "/") {
-      window.open(`/${id}`, "_self");
+  const goToSection = (id) => {
+    track("Button", `${id} - Navbar`);
+    setMenuOpen(false);
+    if (location.pathname !== "/") {
+      navigate(`/${id}`);
+      return;
     }
-    setTimeout(() => {
-      document.querySelector(id).scrollIntoView({ behaviour: "smooth" });
-    }, 200);
+    document.querySelector(id)?.scrollIntoView({ behavior: "smooth" });
   };
-  if (window.location.hash) handleScroll(window.location.hash);
 
-  const handleNavMenuClick = () => {
-    ReactGA.event({
-      category: "Menu",
-      action: "click",
-      label: `Mobile Menu Grid`,
-    });
-    const NavVisiblility = document.querySelector(".parent-navbar-mobile");
-    NavVisiblility.classList.toggle("navbar-open-mobile");
-
-    const NavDropVisibility = document.querySelector(".navbar-open");
-    NavDropVisibility.classList.toggle("navbar-close-mobile");
+  const goTo = (path, label) => {
+    track("Button", label);
+    navigate(path);
   };
+
+  const pageLinkClass = ({ isActive }) => `nav-item${isActive ? " active" : ""}`;
+
   return (
     <React.Fragment>
-      <div className="parent sticky top-0 z-50">
-        <div className="components">
-          <div className="title" onClick={() => window.open("/", "_self")}>
-            <img src="/images/codebug.jpg" className="logo" alt="Logo" />
-            CODEBUG
+      {/* ---------- Desktop ---------- */}
+      <header className="parent sticky top-0 z-50">
+        <nav className="components" aria-label="Main navigation">
+          <div className="title">
+            <NavLink to="/" className="title-link" aria-label="CodeBug home">
+              <img src="/images/codebug.jpg" className="logo" alt="" />
+              CODEBUG
+            </NavLink>
             <div className="socials">
               <div className="insta">
                 <SocialIcon
-                  onClick={handleInsta}
+                  onClick={() =>
+                    openExternal(
+                      "Instagram",
+                      "https://www.instagram.com/sahyog_college_it?igsh=MXc2YWFjYzR3MGV5Yg=="
+                    )
+                  }
                   network="instagram"
                   bgColor="#ce4df0"
                   fgColor="#ffffff"
-                  style={{
-                    height: "3vw",
-                    width: "3vw",
-                  }}
+                  aria-label="CodeBug on Instagram"
+                  style={{ height: "3vw", width: "3vw" }}
                 />
               </div>
-
-
               <div className="yt">
                 <SocialIcon
-                  onClick={handleYt}
+                  onClick={() => openExternal("Youtube", "https://www.youtube.com/@SahyogCollege")}
                   network="youtube"
                   bgColor="#ce4df0"
                   fgColor="#ffffff"
-                  style={{
-                    height: "3vw",
-                    width: "3vw",
-                  }}
+                  aria-label="Sahyog College on YouTube"
+                  style={{ height: "3vw", width: "3vw" }}
                 />
               </div>
-
             </div>
           </div>
 
-          <ul>
-            <li>
-              <p onClick={() => window.open("/", "_self")}>Home</p>
-            </li>
-            <li>
-              <p onClick={() => handleScroll("#agenda")}>Agenda</p>
-            </li>
-            <li>
-              <p onClick={() => handleScroll("#schedule")}>Schedule</p>
-            </li>
-            <li>
-              <p onClick={() => handleScroll("#faqs")}>FAQs</p>
-            </li>
-            <li>
-              <p onClick={() => handleScroll("#contact")}>Contact</p>
-            </li>
+          <ul className="nav-list">
+            {PAGE_LINKS.map((link) => (
+              <li key={link.to}>
+                <NavLink to={link.to} end={link.end} className={pageLinkClass}>
+                  {link.label}
+                </NavLink>
+              </li>
+            ))}
+            {SECTION_LINKS.map((link) => (
+              <li key={link.id}>
+                <button type="button" className="nav-item" onClick={() => goToSection(link.id)}>
+                  {link.label}
+                </button>
+              </li>
+            ))}
           </ul>
+
           <div className="last">
-            <h2 className="leader-login-nav">
-              <p onClick={handleLeaderLoginClick}>Leader Login</p>
-            </h2>
-            <h2 className="register">
-              <p onClick={handleRegisterClick}>Register</p>
-            </h2>
-
-          </div>
-        </div>
-      </div>
-
-      <div className="main-navbar-mobile sticky top-0 z-50">
-        <div className="parent-navbar-mobile">
-          <div className="components-mobile">
-            <div
-              className="title-mobile"
-              onClick={() => window.open("/", "_self")}
+            <button
+              type="button"
+              className="leader-login-nav"
+              onClick={() => goTo("/leader-login", "leader_login")}
             >
-              <img src="/images/codebug.jpg" width="30vw" alt="logo" />
+              Leader Login
+            </button>
+            <button type="button" className="register" onClick={() => goTo("/register", "register")}>
+              Register
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      {/* ---------- Mobile / tablet ---------- */}
+      <header className="main-navbar-mobile sticky top-0 z-50">
+        <nav className={`parent-navbar-mobile${menuOpen ? " navbar-open-mobile" : ""}`} aria-label="Main navigation">
+          <div className="components-mobile">
+            <NavLink to="/" className="title-mobile" aria-label="CodeBug home">
+              <img src="/images/codebug.jpg" width="30" alt="" />
               CODEBUG
+            </NavLink>
+            <div className="last-mobile">
+              <button
+                type="button"
+                className="leader-login-mobile"
+                onClick={() => goTo("/leader-login", "leader_login")}
+              >
+                Login
+              </button>
+              <button type="button" className="register-mobile" onClick={() => goTo("/register", "register")}>
+                Register
+              </button>
+              <button
+                type="button"
+                className="navbar-menu-mobile"
+                aria-expanded={menuOpen}
+                aria-controls="mobile-menu"
+                aria-label={menuOpen ? "Close menu" : "Open menu"}
+                onClick={() => {
+                  track("Menu", "Mobile Menu Grid");
+                  setMenuOpen((open) => !open);
+                }}
+              >
+                <Grid aria-hidden="true" focusable="false" />
+              </button>
             </div>
-            <div className="last-mobile" style={{ display: 'flex', gap: '0.5rem' }}>
-              <h2 className="leader-login-mobile">
-                <a onClick={() => navigate("/leader-login")} className="cursor-pointer">
-                  Login
-                </a>
-              </h2>
-              <h2 className="register-mobile">
-                <a onClick={() => navigate("/register")} className="cursor-pointer">
-                  Register
-                </a>
-              </h2>
-            </div>
-            <Grid
-              className="navbar-menu-mobile "
-              onClick={handleNavMenuClick}
-            />
           </div>
 
-          <div className="navbar-open navbar-close-mobile">
+          <div id="mobile-menu" className={`navbar-open${menuOpen ? "" : " navbar-close-mobile"}`}>
             <ul>
-              <li>
-                <p onClick={() => window.open("/", "_self")}>Home</p>
-              </li>
-              <li>
-                <p onClick={() => handleScroll("#agenda")}>Agenda</p>
-              </li>
-              <li>
-                <p onClick={() => handleScroll("#schedule")}>Schedule</p>
-              </li>
-              <li>
-                <p onClick={() => handleScroll("#faqs")}>FAQs</p>
-              </li>
-              <li>
-                <p onClick={() => handleScroll("#contact")}>Contact</p>
-              </li>
+              {PAGE_LINKS.map((link) => (
+                <li key={link.to}>
+                  <NavLink to={link.to} end={link.end} className={pageLinkClass}>
+                    {link.short || link.label}
+                  </NavLink>
+                </li>
+              ))}
+              {SECTION_LINKS.map((link) => (
+                <li key={link.id}>
+                  <button type="button" className="nav-item" onClick={() => goToSection(link.id)}>
+                    {link.label}
+                  </button>
+                </li>
+              ))}
             </ul>
           </div>
-        </div>
-      </div>
-    </React.Fragment >
+        </nav>
+      </header>
+    </React.Fragment>
   );
 };
 

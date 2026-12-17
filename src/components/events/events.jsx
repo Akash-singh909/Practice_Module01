@@ -4,8 +4,7 @@ import ReactGA from "react-ga";
 import { motion, AnimatePresence } from "framer-motion";
 import PageWrapper from "../ui/PageWrapper";
 
-const BASE_SERVER_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
-const API_URL = `${BASE_SERVER_URL.replace(/\/$/, "")}/api`;
+import { API_BASE_URL as API_URL } from "../../config/api";
 
 const Events = () => {
   const [eventsData, setEventsData] = useState([]);

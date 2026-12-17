@@ -8,6 +8,7 @@ const aboutUsRoutes = require('./aboutUs.routes');
 const eventsRoutes = require('./events.routes');
 const problemStatementsRoutes = require('./problemStatements.routes');
 const leaderAuthRoutes = require('./leaderAuth.routes');
+const teamDashboardRoutes = require('./teamDashboard.routes');
 
 // Mount routes
 router.use('/website-data', websiteDataRoutes);
@@ -18,6 +19,7 @@ router.use('/about-us', aboutUsRoutes);
 router.use('/events', eventsRoutes);
 router.use('/problem-statements', problemStatementsRoutes);
 router.use('/v1/auth/leader', leaderAuthRoutes);
+router.use('/v1/team', teamDashboardRoutes);
 
 // Health check
 router.get('/health', (req, res) => {

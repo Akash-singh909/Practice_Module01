@@ -3,12 +3,22 @@ import "./projects.css";
 import ReactGA from "react-ga";
 import { motion, AnimatePresence } from "framer-motion";
 import PageWrapper from "../ui/PageWrapper";
+import { API_BASE_URL } from "../../config/api";
 
 const ProjectCard = ({ title, description, isOpen, onClick }) => {
   return (
     <motion.div
       layout
       onClick={onClick}
+      role="button"
+      tabIndex={0}
+      aria-expanded={isOpen}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
+      }}
       className={`cursor-pointer overflow-hidden border-2 transition-all duration-300 relative
                 ${isOpen
           ? 'border-[#ce4df0] bg-[#0b0b1e] shadow-[4px_4px_0_#ce4df0] col-span-1 md:col-span-2 row-span-2'
@@ -61,15 +71,18 @@ const ProjectCard = ({ title, description, isOpen, onClick }) => {
   );
 };
 
-const Set2 = () => {
+const Wrapper = ({ embedded, children }) =>
+  embedded ? <>{children}</> : <PageWrapper className="pt-24 pb-12">{children}</PageWrapper>;
+
+const Set2 = ({ embedded = false }) => {
   const [projects, setProjects] = useState([]);
   const [theme, setTheme] = useState("");
   const [loading, setLoading] = useState(true);
   const [activeId, setActiveId] = useState(null);
 
   useEffect(() => {
-    document.title = "Projects - Set 2";
-    fetch('https://codebug-backend.vercel.app/api/problem-statements/2')
+    if (!embedded) document.title = "Projects - Set 2";
+    fetch(`${API_BASE_URL}/problem-statements/2`)
       .then(res => res.json())
       .then(data => {
         if (data.success && data.data) {
@@ -95,8 +108,9 @@ const Set2 = () => {
   };
 
   return (
-    <PageWrapper className="pt-24 pb-12">
+    <Wrapper embedded={embedded}>
       <div className="parent-software max-w-[90%] mx-auto flex flex-col gap-8">
+        {!embedded && (
         <motion.div
           initial={{ y: -30, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -114,13 +128,14 @@ const Set2 = () => {
             OWN/UNIQUE PROBLEM STATEMENTS ARE ALSO WELCOMED
           </p>
         </motion.div>
+        )}
 
         {loading && (
           <div className="text-center text-white font-['Press_Start_2P'] animate-pulse">Loading problems...</div>
         )}
 
         {!loading && projects.length === 0 && (
-          <div className="text-center text-gray-500 font-['Outfit']">No problem statements found.</div>
+          <div className="text-center text-white/60 font-['Outfit'] text-lg py-10">Set 2 problem statements will be announced soon.</div>
         )}
 
         <motion.div
@@ -138,7 +153,7 @@ const Set2 = () => {
           ))}
         </motion.div>
       </div>
-    </PageWrapper>
+    </Wrapper>
   );
 };
 

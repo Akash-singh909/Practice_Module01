@@ -73,7 +73,15 @@ const startServer = async () => {
     await LeaderAuthModel.ensureIndexes();
     
     // Start listening
-    app.listen(PORT, () => {
+    app.listen(PORT, (err) => {
+      if (err) {
+        if (err.code === 'EADDRINUSE') {
+          console.error(`❌ Port ${PORT} is already in use. Another backend is probably still running — stop it (Ctrl+C in its terminal) and try again.`);
+        } else {
+          console.error('❌ Failed to start server:', err);
+        }
+        process.exit(1);
+      }
       console.log(`🚀 Server is running on http://localhost:${PORT}`);
       console.log(`📝 API documentation available at http://localhost:${PORT}/api/health`);
     });

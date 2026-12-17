@@ -1,13 +1,10 @@
-const API_ROOT =
-  import.meta.env.VITE_API_BASE_URL ||
-  (typeof window !== "undefined" && window.location.hostname === "localhost"
-    ? "http://localhost:3000/api"
-    : "https://codebug-backend.vercel.app/api");
+import { API_BASE_URL as API_ROOT } from "../config/api";
 
 export const LEADER_AUTH_ENDPOINTS = {
   login: `${API_ROOT}/v1/auth/leader/login`,
   session: `${API_ROOT}/v1/auth/leader/session`,
   logout: `${API_ROOT}/v1/auth/leader/logout`,
+  dashboard: `${API_ROOT}/v1/team/dashboard`,
 };
 
 const parseResponsePayload = async (response) => {
@@ -100,6 +97,27 @@ export async function logoutLeader() {
     headers: {
       "Content-Type": "application/json",
     },
+  });
+
+  const payload = await parseResponsePayload(response);
+
+  if (!response.ok || payload?.success === false) {
+    throw buildAuthError(response, payload);
+  }
+
+  return payload;
+}
+
+/**
+ * Loads the logged-in team leader's own team dashboard.
+ * The backend decides which team from the session cookie; no team id is sent.
+ */
+export async function getTeamDashboard({ signal } = {}) {
+  const response = await fetch(LEADER_AUTH_ENDPOINTS.dashboard, {
+    method: "GET",
+    credentials: "include",
+    headers: { Accept: "application/json" },
+    signal,
   });
 
   const payload = await parseResponsePayload(response);
