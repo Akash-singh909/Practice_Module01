@@ -790,21 +790,44 @@ const App = () => {
 
   const handleDetailsUpdate = async () => {
     try {
-      const res = await fetch(`${API_BASE}/website-data/update`, {
+      const headers = {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      };
+
+      // First, try updating existing website data
+      let res = await fetch(`${API_BASE}/website-data/update`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        headers,
         body: JSON.stringify(detailsForm),
       });
-      const data = await res.json();
+
+      let data = await res.json();
+
+      // If website data does not exist, create it once
+      if (
+        !data.success &&
+        (res.status === 404 ||
+          data.message?.toLowerCase().includes("not found"))
+      ) {
+        res = await fetch(`${API_BASE}/website-data/create`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(detailsForm),
+        });
+
+        data = await res.json();
+      }
+
       if (data.success) {
-        alert("Website details updated!");
+        alert("Website details saved successfully!");
         await fetchWebsiteData();
-      } else alert("Error: " + (data.message || "Update failed"));
+      } else {
+        alert("Error: " + (data.message || "Save failed"));
+      }
     } catch (err) {
-      alert("Error updating details");
+      console.error("Website details error:", err);
+      alert("Network error while saving website details.");
     }
   };
 
