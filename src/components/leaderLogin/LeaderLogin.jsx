@@ -509,117 +509,10 @@ const LeaderLogin = () => {
       {showLoaderTransition && <GlobalLoader />}
 
       <main className="relative z-10 w-full px-4 py-10 md:px-8 md:py-14">
-        <div className="w-full max-w-[1120px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Left Column: CODEBUG Security & Role-Gate Context Panel (5 cols) */}
-          <section className="lg:col-span-5 bg-[#0B0D14]/95 border border-[#262C45] rounded-xl p-6 md:p-8 flex flex-col justify-between gap-8 relative backdrop-blur-sm">
-            <div className="absolute top-3 left-3 w-2.5 h-2.5 border-l border-t border-[#5C6EEA]/60 pointer-events-none" />
-            <div className="absolute top-3 right-3 w-2.5 h-2.5 border-r border-t border-[#5C6EEA]/60 pointer-events-none" />
-
-            <div className="flex flex-col gap-6">
-              {/* Brand & Role Exclusivity */}
-              <div className="flex items-center justify-between gap-3 flex-wrap">
-                <div className="flex items-center gap-3">
-                  <div className="relative w-10 h-10 flex items-center justify-center shrink-0">
-                    <div className="absolute inset-0 border-2 border-t-[#A9E93F] border-r-transparent border-b-[#CE4DF0] border-l-transparent rounded-full animate-spin" />
-                    <span className="text-[#F8FAFC]">{Icons.ShieldPerson}</span>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="font-['Outfit'] font-black text-base tracking-tight text-[#F8FAFC]">
-                      CODEBUG
-                    </span>
-                    <span className="font-['Source_Code_Pro',monospace] text-xs text-[#B4BCD0]">
-                      SYS.32.90 · SEC.MAIN
-                    </span>
-                  </div>
-                </div>
-
-                <span
-                  role="status"
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#131624] border border-[#5C6EEA]/40 text-[#F8FAFC]"
-                >
-                  <span className="text-xs font-medium">Team Leaders Only</span>
-                </span>
-              </div>
-
-              {/* Title & Intro */}
-              <div className="flex flex-col gap-2">
-                <h1 className="font-['Outfit'] font-extrabold text-[28px] leading-[34px] lg:text-[36px] lg:leading-[42px] tracking-[-0.5px] text-[#F8FAFC]">
-                  Team Leader Access Gate
-                </h1>
-                <p className="text-[15px] leading-[22px] text-[#B4BCD0]">
-                  Exclusive authentication for registered team leaders using your verified email and system-generated password received by email.
-                </p>
-              </div>
-
-              {/* Backend Security Architecture Highlights */}
-              <div className="flex flex-col gap-4 pt-4 border-t border-[#262C45]">
-                <div className="flex items-start gap-3">
-                  <span className="text-[#A9E93F] shrink-0 mt-0.5">{Icons.Cookie}</span>
-                  <div className="flex flex-col gap-1">
-                    <span className="text-sm font-semibold text-[#F8FAFC]">
-                      HTTP-Only JWT Cookies
-                    </span>
-                    <span className="text-[13px] leading-[19px] text-[#B4BCD0]">
-                      Signed tokens stored in{" "}
-                      <code className="font-['Source_Code_Pro',monospace] text-xs text-[#F8FAFC]">
-                        HttpOnly
-                      </code>
-                      ,{" "}
-                      <code className="font-['Source_Code_Pro',monospace] text-xs text-[#F8FAFC]">
-                        Secure
-                      </code>
-                      ,{" "}
-                      <code className="font-['Source_Code_Pro',monospace] text-xs text-[#F8FAFC]">
-                        SameSite=Strict
-                      </code>{" "}
-                      cookies.
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <span className="text-[#CE4DF0] shrink-0 mt-0.5">{Icons.Speed}</span>
-                  <div className="flex flex-col gap-1">
-                    <span className="text-sm font-semibold text-[#F8FAFC]">
-                      Brute-Force Rate Limiting
-                    </span>
-                    <span className="text-[13px] leading-[19px] text-[#B4BCD0]">
-                      Express rate limiter locks sign-in for 15 minutes after 5 consecutive failed attempts.
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <span className="text-[#5C6EEA] shrink-0 mt-0.5">{Icons.Database}</span>
-                  <div className="flex flex-col gap-1">
-                    <span className="text-sm font-semibold text-[#F8FAFC]">
-                      Hashed MongoDB Credentials
-                    </span>
-                    <span className="text-[13px] leading-[19px] text-[#B4BCD0]">
-                      Backend verifies bcrypt-hashed passwords and enforces an active{" "}
-                      <code className="font-['Source_Code_Pro',monospace] text-xs text-[#F8FAFC]">
-                        team_leader
-                      </code>{" "}
-                      role.
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Backend Endpoint Reference Footer */}
-            <div className="pt-4 border-t border-[#262C45] flex items-center justify-between gap-2 flex-wrap">
-              <span className="font-['Source_Code_Pro',monospace] text-xs text-[#B4BCD0]">
-                POST /api/v1/auth/leader/login
-              </span>
-              <span className="text-xs font-medium text-[#B4BCD0]">
-                Node.js · Express · MongoDB
-              </span>
-            </div>
-          </section>
-
-          {/* Right Column: Primary Authentication Card (7 cols) */}
-          <section className="lg:col-span-7 bg-[#0B0D14]/95 border border-[#262C45] rounded-xl p-6 md:p-8 flex flex-col justify-between gap-6 relative backdrop-blur-sm">
+        <div className="w-full max-w-xl mx-auto">
+          
+          {/* Login Card */}
+          <section className="w-full bg-[#0B0D14]/95 border border-[#262C45] rounded-xl p-6 md:p-8 flex flex-col justify-between gap-6 relative backdrop-blur-sm">
             <div className="absolute bottom-3 left-3 w-2.5 h-2.5 border-l border-b border-[#5C6EEA]/60 pointer-events-none" />
             <div className="absolute bottom-3 right-3 w-2.5 h-2.5 border-r border-b border-[#5C6EEA]/60 pointer-events-none" />
 
@@ -699,16 +592,14 @@ const LeaderLogin = () => {
                             setFieldErrors((prev) => ({ ...prev, email: "" }));
                           }
                         }}
-                        placeholder="arjun.mehta@codebug.dev"
+                        placeholder="Leader@codebug.dev"
                         aria-describedby="email-hint"
                         aria-invalid={Boolean(fieldErrors.email)}
                         required
                         className="w-full pl-10 pr-4 py-3 rounded-lg border border-[#262C45] bg-[#080A10] text-[15px] text-[#F8FAFC] placeholder:text-[#B4BCD0]/60 focus:border-[#5C6EEA] focus:ring-2 focus:ring-[#5C6EEA]/30 focus:outline-none transition-colors"
                       />
                     </div>
-                    <span id="email-hint" className="text-[13px] text-[#B4BCD0]">
-                      Must match an active team_leader record in MongoDB
-                    </span>
+
                     {fieldErrors.email && (
                       <span role="alert" className="text-[13px] text-[#FCA5A5]">
                         {fieldErrors.email}
@@ -752,9 +643,7 @@ const LeaderLogin = () => {
                         {showPassword ? Icons.EyeOff : Icons.Eye}
                       </button>
                     </div>
-                    <span id="password-hint" className="text-[13px] text-[#B4BCD0]">
-                      Issued via automated onboarding email; verified against bcrypt hash
-                    </span>
+
                     {fieldErrors.password && (
                       <span role="alert" className="text-[13px] text-[#FCA5A5]">
                         {fieldErrors.password}
@@ -901,68 +790,7 @@ const LeaderLogin = () => {
               </div>
             )}
 
-            {/* Backend Auth State Preview Bar (for testing states before backend integration) */}
-            <div className="pt-4 border-t border-[#262C45] flex flex-col gap-2.5">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="text-xs font-medium text-[#B4BCD0]">
-                  Preview Backend Auth Responses &amp; Loader
-                </span>
-                <button
-                  type="button"
-                  onClick={resetAll}
-                  className="text-xs font-medium text-[#A9E93F] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A9E93F] rounded-sm"
-                >
-                  Reset State
-                </button>
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => handleSimulateState("valid")}
-                  className="px-3 py-1 rounded-md border border-[#262C45] bg-[#131624] hover:border-[#5C6EEA] font-['Source_Code_Pro',monospace] text-xs text-[#F8FAFC] transition-colors"
-                >
-                  200 Valid Login
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSimulateState("invalid")}
-                  className="px-3 py-1 rounded-md border border-[#262C45] bg-[#131624] hover:border-[#5C6EEA] font-['Source_Code_Pro',monospace] text-xs text-[#F8FAFC] transition-colors"
-                >
-                  401 Invalid
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSimulateState("unauthorized")}
-                  className="px-3 py-1 rounded-md border border-[#262C45] bg-[#131624] hover:border-[#5C6EEA] font-['Source_Code_Pro',monospace] text-xs text-[#F8FAFC] transition-colors"
-                >
-                  403 Non-Leader
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSimulateState("expired")}
-                  className="px-3 py-1 rounded-md border border-[#262C45] bg-[#131624] hover:border-[#5C6EEA] font-['Source_Code_Pro',monospace] text-xs text-[#F8FAFC] transition-colors"
-                >
-                  401 Expired JWT
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSimulateState("ratelimit")}
-                  className="px-3 py-1 rounded-md border border-[#262C45] bg-[#131624] hover:border-[#5C6EEA] font-['Source_Code_Pro',monospace] text-xs text-[#F8FAFC] transition-colors"
-                >
-                  429 Rate Limit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSimulateState("loader")}
-                  className="px-3 py-1 rounded-md border border-[#CE4DF0]/50 bg-[#131624] hover:border-[#CE4DF0] font-['Source_Code_Pro',monospace] text-xs text-[#F8FAFC] transition-colors"
-                >
-                  GlobalLoader
-                </button>
-              </div>
-              <span className="font-['Source_Code_Pro',monospace] text-[11px] text-[#B4BCD0]/70">
-                Target API: {LEADER_AUTH_ENDPOINTS.login}
-              </span>
-            </div>
+            
           </section>
         </div>
       </main>
