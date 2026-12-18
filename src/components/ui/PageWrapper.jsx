@@ -1,7 +1,5 @@
-import React, { Suspense } from "react";
-import { motion } from "framer-motion";
+import { Suspense } from "react";
 import PixelSnow from "../ui/PixelSnow";
-import { Footer } from "../"; // Adjust import path as needed
 import "./PageWrapper.css"; // We'll create this for common layout styles
 
 const PageWrapper = ({ children, className = "" }) => {

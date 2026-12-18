@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import "./guidelines.css";
 import { motion } from "framer-motion";
 import PageWrapper from "../ui/PageWrapper";
@@ -104,7 +104,7 @@ const Guidelines = () => {
           </h1>
 
           <p className="text-[#a9e93f] font-['Outfit'] text-lg md:text-2xl tracking-widest uppercase">
-            // Rules to Build. Rules to Innovate.
+            {"// Rules to Build. Rules to Innovate."}
           </p>
 
           <p className="text-white/60 mt-4 font-['Outfit'] max-w-2xl mx-auto">

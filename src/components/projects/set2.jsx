@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import "./projects.css";
 import ReactGA from "react-ga";
 import { motion, AnimatePresence } from "framer-motion";
@@ -95,7 +95,7 @@ const Set2 = ({ embedded = false }) => {
         console.error(err);
         setLoading(false);
       });
-  }, []);
+  }, [embedded]);
 
 
   const handleCardClick = (id) => {

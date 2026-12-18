@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 
 const API_BASE = (
   import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api"
@@ -47,7 +47,7 @@ const SectionEditor = ({ sectionName, items, onRefresh, token }) => {
     const initialData = {};
     schema.forEach((field) => (initialData[field.key] = ""));
     setFormData(initialData);
-  }, [sectionName]);
+  }, [schema]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -239,13 +239,13 @@ const RestSectionEditor = ({ title, endpoint, schema, token }) => {
       }
     };
     fetchItems();
-  }, [endpoint, token, refreshTrigger]);
+  }, [endpoint, token, refreshTrigger, title]);
 
   useEffect(() => {
     const initialData = {};
     schema.forEach((field) => (initialData[field.key] = ""));
     setFormData(initialData);
-  }, [endpoint]);
+  }, [schema]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -440,16 +440,17 @@ const RestSectionEditor = ({ title, endpoint, schema, token }) => {
   );
 };
 
+const PROBLEM_COLLECTIONS = [1, 2];
+
 // Problem Statement Editor
 const ProblemStatementEditor = ({ token }) => {
-  const collections = [1, 2];
   const [data, setData] = useState({ 1: null, 2: null });
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   const refresh = () => setRefreshTrigger((prev) => prev + 1);
 
   useEffect(() => {
-    collections.forEach(async (num) => {
+    PROBLEM_COLLECTIONS.forEach(async (num) => {
       try {
         const res = await fetch(`${API_BASE}/problem-statements/${num}`);
         const json = await res.json();
@@ -552,7 +553,7 @@ const ProblemStatementEditor = ({ token }) => {
         Problem Statements
       </h3>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {collections.map((num) => (
+        {PROBLEM_COLLECTIONS.map((num) => (
           <div
             key={num}
             className="bg-[#0b0b1e] border border-[#5c6eea] p-4 shadow-[4px_4px_0_#5c6eea]"
@@ -701,7 +702,7 @@ const Login = ({ onLogin }) => {
 
 const App = () => {
   const [token, setToken] = useState(null);
-  const [adminUser, setAdminUser] = useState(null);
+  const [, setAdminUser] = useState(null);
   const [activeTab, setActiveTab] = useState("teams");
   const [teams, setTeams] = useState([]);
   const [websiteData, setWebsiteData] = useState({});
@@ -729,12 +730,6 @@ const App = () => {
     }
   }, []);
 
-  useEffect(() => {
-    if (!token) return;
-    if (activeTab === "teams") fetchTeams();
-    else fetchWebsiteData();
-  }, [activeTab, token]);
-
   const handleLogin = (newToken, user) => {
     setToken(newToken);
     setAdminUser(user);
@@ -742,14 +737,14 @@ const App = () => {
     localStorage.setItem("adminUser", JSON.stringify(user));
   };
 
-  const handleLogout = () => {
+  const handleLogout = useCallback(() => {
     setToken(null);
     setAdminUser(null);
     localStorage.removeItem("adminToken");
     localStorage.removeItem("adminUser");
-  };
+  }, []);
 
-  const fetchTeams = async () => {
+  const fetchTeams = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetch(`${API_BASE}/team/get-all`, {
@@ -764,9 +759,9 @@ const App = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token, handleLogout]);
 
-  const fetchWebsiteData = async () => {
+  const fetchWebsiteData = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetch(`${API_BASE}/website-data/get`, {
@@ -786,7 +781,13 @@ const App = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!token) return;
+    if (activeTab === "teams") fetchTeams();
+    else fetchWebsiteData();
+  }, [activeTab, token, fetchTeams, fetchWebsiteData]);
 
   const handleDetailsUpdate = async () => {
     try {

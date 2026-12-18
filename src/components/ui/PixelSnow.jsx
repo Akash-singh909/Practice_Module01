@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import { useEffect, useRef, useMemo, useCallback } from 'react';
 import {
     Scene,
@@ -204,6 +203,35 @@ export default function PixelSnow({
         return new Vector3(threeColor.r, threeColor.g, threeColor.b);
     }, [color]);
 
+    const configRef = useRef({
+        flakeSize,
+        minFlakeSize,
+        pixelResolution,
+        speed,
+        depthFade,
+        farPlane,
+        colorVector,
+        brightness,
+        gamma,
+        density,
+        variantValue,
+        direction
+    });
+    configRef.current = {
+        flakeSize,
+        minFlakeSize,
+        pixelResolution,
+        speed,
+        depthFade,
+        farPlane,
+        colorVector,
+        brightness,
+        gamma,
+        density,
+        variantValue,
+        direction
+    };
+
     // Debounced resize handler
     const handleResize = useCallback(() => {
         if (resizeTimeoutRef.current) {
@@ -260,24 +288,25 @@ export default function PixelSnow({
         container.appendChild(renderer.domElement);
         rendererRef.current = renderer;
 
+        const cfg = configRef.current;
         const material = new ShaderMaterial({
             vertexShader,
             fragmentShader,
             uniforms: {
                 uTime: { value: 0 },
                 uResolution: { value: new Vector2(container.offsetWidth, container.offsetHeight) },
-                uFlakeSize: { value: flakeSize },
-                uMinFlakeSize: { value: minFlakeSize },
-                uPixelResolution: { value: pixelResolution },
-                uSpeed: { value: speed },
-                uDepthFade: { value: depthFade },
-                uFarPlane: { value: farPlane },
-                uColor: { value: colorVector.clone() },
-                uBrightness: { value: brightness },
-                uGamma: { value: gamma },
-                uDensity: { value: density },
-                uVariant: { value: variantValue },
-                uDirection: { value: (direction * Math.PI) / 180 }
+                uFlakeSize: { value: cfg.flakeSize },
+                uMinFlakeSize: { value: cfg.minFlakeSize },
+                uPixelResolution: { value: cfg.pixelResolution },
+                uSpeed: { value: cfg.speed },
+                uDepthFade: { value: cfg.depthFade },
+                uFarPlane: { value: cfg.farPlane },
+                uColor: { value: cfg.colorVector.clone() },
+                uBrightness: { value: cfg.brightness },
+                uGamma: { value: cfg.gamma },
+                uDensity: { value: cfg.density },
+                uVariant: { value: cfg.variantValue },
+                uDirection: { value: (cfg.direction * Math.PI) / 180 }
             },
             transparent: true
         });

@@ -59,6 +59,9 @@ class ProblemStatementsModel {
 
   // Update specific problem by index
   static async updateProblem(collectionNum, problemIndex, problem) {
+    if (!Number.isInteger(problemIndex) || problemIndex < 0) {
+      return false;
+    }
     const db = getDB();
     const collectionName = collectionNum === 1 ? this.collectionName1 : this.collectionName2;
     
@@ -78,6 +81,9 @@ class ProblemStatementsModel {
 
   // Delete problem by index
   static async deleteProblem(collectionNum, problemIndex) {
+    if (!Number.isInteger(problemIndex) || problemIndex < 0) {
+      return false;
+    }
     const db = getDB();
     const collectionName = collectionNum === 1 ? this.collectionName1 : this.collectionName2;
     

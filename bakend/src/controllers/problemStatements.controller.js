@@ -115,12 +115,19 @@ class ProblemStatementsController {
       const { num, index } = req.params;
       const { title, details } = req.body;
       const collectionNum = parseInt(num);
-      const problemIndex = parseInt(index);
+      const problemIndex = Number(index);
 
       if (collectionNum !== 1 && collectionNum !== 2) {
         return res.status(400).json({
           success: false,
           message: 'Invalid collection number. Use 1 or 2'
+        });
+      }
+
+      if (!Number.isInteger(problemIndex) || problemIndex < 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid problem index'
         });
       }
 
@@ -158,12 +165,19 @@ class ProblemStatementsController {
     try {
       const { num, index } = req.params;
       const collectionNum = parseInt(num);
-      const problemIndex = parseInt(index);
+      const problemIndex = Number(index);
 
       if (collectionNum !== 1 && collectionNum !== 2) {
         return res.status(400).json({
           success: false,
           message: 'Invalid collection number. Use 1 or 2'
+        });
+      }
+
+      if (!Number.isInteger(problemIndex) || problemIndex < 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid problem index'
         });
       }
 

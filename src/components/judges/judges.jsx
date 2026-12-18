@@ -1,9 +1,9 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import "./judges.css";
 import PageWrapper from "../ui/PageWrapper";
 import { motion } from "framer-motion";
 
-const judges = () => {
+const Judges = () => {
   useEffect(() => {
     document.title = "Judge Panel | CodeBug Hackathon";
   }, []);
@@ -53,4 +53,4 @@ const judges = () => {
   );
 };
 
-export default judges;
+export default Judges;

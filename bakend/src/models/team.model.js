@@ -53,6 +53,7 @@ class TeamModel {
 
   // Get team by ID
   static async getById(id) {
+    if (!ObjectId.isValid(id)) return null;
     const db = getDB();
     return await db.collection(this.collectionName).findOne({ _id: new ObjectId(id) });
   }

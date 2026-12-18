@@ -27,7 +27,7 @@ const Convener = () => {
         </div>
 
         <div className="convener-container">
-          {items.map((convener, index) => (
+          {items.map((convener) => (
             <div className="convener-card" key={convener._id}>
               <img
                 className="convener-card-image"

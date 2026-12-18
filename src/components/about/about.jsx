@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import ReactGA from "react-ga";
 import { motion } from "framer-motion";
 import PageWrapper from "../ui/PageWrapper";
@@ -40,7 +40,7 @@ const About = ({ embedded = false }) => {
         console.error("About Us Error:", err);
         setLoading(false);
       });
-  }, []);
+  }, [embedded]);
 
   const fadeIn = {
     hidden: { opacity: 0, y: 30 },
@@ -48,14 +48,6 @@ const About = ({ embedded = false }) => {
       opacity: 1,
       y: 0,
       transition: { duration: 0.8, ease: "easeOut" },
-    },
-  };
-
-  const staggerContainer = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.2 },
     },
   };
 

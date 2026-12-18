@@ -2,10 +2,7 @@ import React, { useState, useEffect } from "react";
 import "./hero.css";
 import { API_BASE_URL } from "../../config/api";
 
-const BASE_SERVER_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
-const API_URL = `${BASE_SERVER_URL.replace(/\/$/, "")}/api`;
-
-const CountdownTimer = () => {
+const CountdownTimer = React.memo(() => {
   const [countdown, setCountdown] = useState({
     days: 0,
     hours: 0,
@@ -57,7 +54,7 @@ const CountdownTimer = () => {
       interval = setInterval(update, 1000);
     };
 
-    fetch(`${API_URL}/website-data/get`, {
+    fetch(`${API_BASE_URL}/website-data/get`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
     })
@@ -121,6 +118,8 @@ const CountdownTimer = () => {
       </div>
     </div>
   );
-};
+});
 
-export default React.memo(CountdownTimer);
+CountdownTimer.displayName = "CountdownTimer";
+
+export default CountdownTimer;

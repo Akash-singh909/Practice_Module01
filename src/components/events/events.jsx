@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import "./events.css";
 import ReactGA from "react-ga";
 import { motion, AnimatePresence } from "framer-motion";
@@ -117,7 +117,7 @@ const Events = () => {
           </h1>
 
           <p className="text-[#a9e93f] text-lg md:text-xl font-['Outfit'] tracking-widest uppercase">
-            // From Ideas to Innovation
+            {"// From Ideas to Innovation"}
           </p>
 
           <p className="text-white/60 mt-4 max-w-2xl mx-auto">

@@ -4,7 +4,7 @@ import "./faqs.css";
 import ReactGA from "react-ga";
 import { API_BASE_URL } from "../../config/api";
 
-const faqs = () => {
+const Faqs = () => {
   const [items, setItems] = useState([]);
 
   useEffect(() => {
@@ -82,4 +82,4 @@ const faqs = () => {
   );
 };
 
-export default faqs;
+export default Faqs;

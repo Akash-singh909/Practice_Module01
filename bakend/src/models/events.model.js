@@ -17,6 +17,7 @@ class EventsModel {
 
   // Get event by ID
   static async getById(id) {
+    if (!ObjectId.isValid(id)) return null;
     const db = getDB();
     return await db.collection(this.collectionName).findOne({ _id: new ObjectId(id) });
   }
@@ -39,6 +40,7 @@ class EventsModel {
 
   // Update event
   static async update(id, eventData) {
+    if (!ObjectId.isValid(id)) return null;
     const db = getDB();
     
     const updateData = {
@@ -56,6 +58,7 @@ class EventsModel {
 
   // Delete event
   static async delete(id) {
+    if (!ObjectId.isValid(id)) return false;
     const db = getDB();
     const result = await db.collection(this.collectionName).deleteOne({ _id: new ObjectId(id) });
     return result.deletedCount > 0;

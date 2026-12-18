@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import "./projects.css";
 import ReactGA from "react-ga";
 import { motion, AnimatePresence } from "framer-motion";
@@ -446,19 +446,18 @@ const ProjectCard = ({ project, isOpen, onClick }) => {
   );
 };
 
+const FALLBACK_PS_ALL = Object.entries(FALLBACK_PS_BY_CATEGORY).flatMap(
+  ([cat, list]) => list.map((item) => ({ ...item, category: cat })),
+);
+
 const Wrapper = ({ embedded, children }) =>
   embedded ? <>{children}</> : <PageWrapper className="pt-24 pb-12">{children}</PageWrapper>;
 
 const Set1 = ({ embedded = false }) => {
   const [projects, setProjects] = useState([]);
-  const [theme, setTheme] = useState("");
   const [loading, setLoading] = useState(true);
   const [activeId, setActiveId] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState("ALL");
-
-  const fallbackAll = Object.entries(FALLBACK_PS_BY_CATEGORY).flatMap(
-    ([cat, list]) => list.map((item) => ({ ...item, category: cat })),
-  );
 
   useEffect(() => {
     if (!embedded) document.title = "Projects - Set 1";
@@ -468,20 +467,17 @@ const Set1 = ({ embedded = false }) => {
         const apiPs = data?.success && data?.data?.ps ? data.data.ps : [];
         if (apiPs.length > 0) {
           setProjects(apiPs);
-          setTheme(data.data.theme || "");
         } else {
-          setProjects(fallbackAll);
-          setTheme("ALL THEMES");
+          setProjects(FALLBACK_PS_ALL);
         }
         setLoading(false);
       })
       .catch((err) => {
         console.error(err);
-        setProjects(fallbackAll);
-        setTheme("ALL THEMES");
+        setProjects(FALLBACK_PS_ALL);
         setLoading(false);
       });
-  }, []);
+  }, [embedded]);
 
   const handleCardClick = (id) => {
     ReactGA.event({

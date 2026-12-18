@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useCallback } from "react";
 
 import { API_BASE_URL as API_BASE } from "../../config/api";
 
@@ -265,7 +264,7 @@ const Login = ({ onLogin }) => {
 
 const Admin = () => {
     const [token, setToken] = useState(null);
-    const [adminUser, setAdminUser] = useState(null);
+    const [, setAdminUser] = useState(null);
     const [activeTab, setActiveTab] = useState("teams");
     const [teams, setTeams] = useState([]);
     const [websiteData, setWebsiteData] = useState({});
@@ -283,15 +282,15 @@ const Admin = () => {
         const storedUser = localStorage.getItem("adminUser");
         if (storedToken) {
             setToken(storedToken);
-            if (storedUser) setAdminUser(JSON.parse(storedUser));
+            if (storedUser) {
+                try {
+                    setAdminUser(JSON.parse(storedUser));
+                } catch {
+                    localStorage.removeItem("adminUser");
+                }
+            }
         }
     }, []);
-
-    useEffect(() => {
-        if (!token) return;
-        if (activeTab === "teams") fetchTeams();
-        else fetchWebsiteData();
-    }, [activeTab, token]);
 
     const handleLogin = (newToken, user) => {
         setToken(newToken);
@@ -300,14 +299,14 @@ const Admin = () => {
         localStorage.setItem("adminUser", JSON.stringify(user));
     };
 
-    const handleLogout = () => {
+    const handleLogout = useCallback(() => {
         setToken(null);
         setAdminUser(null);
         localStorage.removeItem("adminToken");
         localStorage.removeItem("adminUser");
-    };
+    }, []);
 
-    const fetchTeams = async () => {
+    const fetchTeams = useCallback(async () => {
         setLoading(true);
         try {
             const res = await fetch(`${API_BASE}/team/get-all`, {
@@ -319,9 +318,9 @@ const Admin = () => {
             else if (res.status === 401) handleLogout(); // Session expired
         } catch (err) { console.error(err); }
         finally { setLoading(false); }
-    };
+    }, [token, handleLogout]);
 
-    const fetchWebsiteData = async () => {
+    const fetchWebsiteData = useCallback(async () => {
         setLoading(true);
         try {
             const res = await fetch(`${API_BASE}/website-data/get`, { method: "POST" });
@@ -336,7 +335,13 @@ const Admin = () => {
             }
         } catch (err) { console.error(err); }
         finally { setLoading(false); }
-    };
+    }, []);
+
+    useEffect(() => {
+        if (!token) return;
+        if (activeTab === "teams") fetchTeams();
+        else fetchWebsiteData();
+    }, [activeTab, token, fetchTeams, fetchWebsiteData]);
 
     const handleDetailsUpdate = async () => {
         try {
