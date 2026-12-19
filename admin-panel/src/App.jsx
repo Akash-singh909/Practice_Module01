@@ -763,18 +763,18 @@ const App = () => {
 
   const fetchWebsiteData = useCallback(async () => {
     setLoading(true);
+
     try {
       const res = await fetch(`${API_BASE}/website-data/get`, {
         method: "POST",
       });
+
       const data = await res.json();
+
       if (data.success) {
+        // Keep saved website information available
+        // for the other dynamic section editors.
         setWebsiteData(data.data);
-        setDetailsForm({
-          title: data.data.title || "",
-          short_details: data.data.short_details || "",
-          date_time: data.data.date_time || "",
-        });
       }
     } catch (err) {
       console.error(err);
@@ -796,7 +796,7 @@ const App = () => {
         Authorization: `Bearer ${token}`,
       };
 
-      // First, try updating existing website data
+      // Update existing website details
       let res = await fetch(`${API_BASE}/website-data/update`, {
         method: "POST",
         headers,
@@ -805,7 +805,7 @@ const App = () => {
 
       let data = await res.json();
 
-      // If website data does not exist, create it once
+      // Create website details if they don't exist
       if (
         !data.success &&
         (res.status === 404 ||
@@ -821,8 +821,18 @@ const App = () => {
       }
 
       if (data.success) {
-        alert("Website details saved successfully!");
+        // Refresh website data and other sections
         await fetchWebsiteData();
+
+        // Clear only the input fields
+        setDetailsForm({
+          title: "",
+          short_details: "",
+          date_time: "",
+        });
+
+        // Success popup
+        alert("General Information Updated Successfully!");
       } else {
         alert("Error: " + (data.message || "Save failed"));
       }

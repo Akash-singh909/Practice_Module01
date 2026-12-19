@@ -9,13 +9,13 @@ const Coordinators = () => {
     fetch(`${API_BASE_URL}/website-data/section/get-all`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ section: "developers" })
+      body: JSON.stringify({ section: "developers" }),
     })
-      .then(res => res.json())
-      .then(data => {
+      .then((res) => res.json())
+      .then((data) => {
         if (data.success) setItems(data.data);
       })
-      .catch(err => console.error(err));
+      .catch((err) => console.error(err));
   }, []);
 
   return (
@@ -35,9 +35,7 @@ const Coordinators = () => {
                 alt={dev.name}
               />
               <h1 className="convener-name">{dev.name}</h1>
-              <h1 className="convener-position">
-                {dev.role}
-              </h1>
+              <h1 className="convener-position">{dev.role}</h1>
             </div>
           ))}
         </div>

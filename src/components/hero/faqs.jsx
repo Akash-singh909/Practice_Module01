@@ -11,13 +11,13 @@ const Faqs = () => {
     fetch(`${API_BASE_URL}/website-data/section/get-all`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ section: "faqs" })
+      body: JSON.stringify({ section: "faqs" }),
     })
-      .then(res => res.json())
-      .then(data => {
+      .then((res) => res.json())
+      .then((data) => {
         if (data.success) setItems(data.data);
       })
-      .catch(err => console.error(err));
+      .catch((err) => console.error(err));
   }, []);
 
   const handleArrow = (element) => {
@@ -27,7 +27,7 @@ const Faqs = () => {
       label: "FAQs",
     });
     const elementVisible = element.currentTarget.querySelector(
-      ".faqs-content-description"
+      ".faqs-content-description",
     );
     const arrow = element.currentTarget.querySelector(".faqs-arrow");
 

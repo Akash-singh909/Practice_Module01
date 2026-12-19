@@ -274,7 +274,7 @@ class TeamController {
     }
   }
 
-  // Delete team by ID
+  // Delete team and its associated team leader account
   static async delete(req, res) {
     try {
       const { id } = req.body;
@@ -286,43 +286,69 @@ class TeamController {
         });
       }
 
-      const deleted = await TeamModel.delete(id);
+      const team = await TeamModel.getById(id);
 
-      if (!deleted) {
+      if (!team) {
         return res.status(404).json({
           success: false,
           message: 'Team not found'
         });
       }
 
-      res.status(200).json({
+      // Delete associated leader account first
+      await LeaderAuthModel.deleteByTeamId(id);
+
+      // Delete team registration
+      const deleted = await TeamModel.delete(id);
+
+      if (!deleted) {
+        return res.status(500).json({
+          success: false,
+          message: 'Team deletion failed'
+        });
+      }
+
+      return res.status(200).json({
         success: true,
-        message: 'Team deleted successfully'
+        message: 'Team and associated leader account deleted successfully'
       });
+
     } catch (error) {
-      res.status(500).json({
+      console.error('Team deletion error:', error);
+
+      return res.status(500).json({
         success: false,
         message: error.message
       });
     }
   }
 
-  // Delete all teams
+  // Delete all teams and associated leader accounts
   static async deleteAll(req, res) {
     try {
-      const count = await TeamModel.deleteAll();
+      const deletedLeaders = await LeaderAuthModel.deleteAllLeaders();
 
-      res.status(200).json({
+      const deletedTeams = await TeamModel.deleteAll();
+
+      return res.status(200).json({
         success: true,
-        message: `Deleted ${count} teams`
+        message: `Deleted ${deletedTeams} teams and ${deletedLeaders} leader accounts`,
+        data: {
+          deletedTeams,
+          deletedLeaders
+        }
       });
+
     } catch (error) {
-      res.status(500).json({
+      console.error('Delete all teams error:', error);
+
+      return res.status(500).json({
         success: false,
         message: error.message
       });
     }
   }
+
 }
 
 module.exports = TeamController;

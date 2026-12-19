@@ -23,24 +23,27 @@ const PixelSnow = React.lazy(() => import("../ui/PixelSnow"));
 const Hero = () => {
   const [websiteInfo, setWebsiteInfo] = useState({
     title: "CODEBUG Hackathon",
-    short_details: "Inter-College 16 hour Hackathon showcasing innovative solutions and tech talents from across the country"
+    short_details:
+      "Inter-College 16 hour Hackathon showcasing innovative solutions and tech talents from across the country",
   });
 
   useEffect(() => {
     fetch(`${API_BASE_URL}/website-data/get`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" }
+      headers: { "Content-Type": "application/json" },
     })
-      .then(res => res.json())
-      .then(data => {
+      .then((res) => res.json())
+      .then((data) => {
         if (data.success && data.data) {
           setWebsiteInfo({
             title: data.data.title || "CODEBUG Hackathon",
-            short_details: data.data.short_details || "Inter-College 16 hour Hackathon showcasing innovative solutions and tech talents from across the country"
+            short_details:
+              data.data.short_details ||
+              "Inter-College 16 hour Hackathon showcasing innovative solutions and tech talents from across the country",
           });
         }
       })
-      .catch(err => console.error(err));
+      .catch((err) => console.error(err));
   }, []);
 
   const navigate = useNavigate();
@@ -138,7 +141,10 @@ const Hero = () => {
           className="hidden md:block absolute md:top-[8%] md:left-[25%] md:w-[150px] z-20 pointer-events-none image-pixelated scale-x-[-1]"
         />
 
-        <div className="tag-hero-mobile" style={{ opacity: 0, pointerEvents: 'none' }}>
+        <div
+          className="tag-hero-mobile"
+          style={{ opacity: 0, pointerEvents: "none" }}
+        >
           <img
             src="/images/codebug.jpg"
             alt="codebug logo"
@@ -283,7 +289,6 @@ const Hero = () => {
                 onKeyDown={(e) => e.key === "Enter" && handleCardClicks("/problem-statements")}>
                 View Set 1 &amp; Set 2 <ArrowRightBlack className="arrow-right-icon" />
               </p>
-
             </motion.div>
             {/* -------------------------- Column 4  ---------------------------------- */}
             <motion.div
@@ -292,7 +297,7 @@ const Hero = () => {
               className="col4"
               onClick={() =>
                 window.open(
-                  "https://www.google.com/maps/place/Sahyog+College+of+Hotel+%26+Tourism+Management+College+in+Thane+%7C+Tourism+%26+Aviation+Management+%7C+BA+Travel+%26+Tourism+College/@19.1944192,72.9751948,828m/data=!3m2!1e3!4b1!4m6!3m5!1s0x3be7b93b00000001:0xdb2b2d6c931de5d4!8m2!3d19.1944142!4d72.9777697!16s%2Fg%2F11t_ltm3f1?entry=tts&g_ep=EgoyMDI1MDEyOS4xIPu8ASoASAFQAw%3D%3D"
+                  "https://www.google.com/maps/place/Sahyog+College+of+Hotel+%26+Tourism+Management+College+in+Thane+%7C+Tourism+%26+Aviation+Management+%7C+BA+Travel+%26+Tourism+College/@19.1944192,72.9751948,828m/data=!3m2!1e3!4b1!4m6!3m5!1s0x3be7b93b00000001:0xdb2b2d6c931de5d4!8m2!3d19.1944142!4d72.9777697!16s%2Fg%2F11t_ltm3f1?entry=tts&g_ep=EgoyMDI1MDEyOS4xIPu8ASoASAFQAw%3D%3D",
                 )
               }
             >

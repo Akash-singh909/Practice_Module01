@@ -10,16 +10,16 @@ const Schedule = () => {
     fetch(`${API_BASE_URL}/website-data/section/get-all`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ section: "schedule" })
+      body: JSON.stringify({ section: "schedule" }),
     })
-      .then(res => res.json())
-      .then(data => {
+      .then((res) => res.json())
+      .then((data) => {
         if (data.success) {
           // Sort by date if needed, or rely on backend order
           setScheduleItems(data.data);
         }
       })
-      .catch(err => console.error(err));
+      .catch((err) => console.error(err));
   }, []);
 
   const desktopRef = useRef(null);
@@ -70,7 +70,11 @@ const Schedule = () => {
                 transition={{ duration: 0.5 }}
                 className="container"
               >
-                <h2 className={`container-title ${index % 2 !== 0 ? 'text-right' : ''}`}>{item.title}</h2>
+                <h2
+                  className={`container-title ${index % 2 !== 0 ? "text-right" : ""}`}
+                >
+                  {item.title}
+                </h2>
                 <h1 className="date">
                   <div>{item.day}</div>
                 </h1>

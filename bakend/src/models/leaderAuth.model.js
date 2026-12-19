@@ -87,6 +87,28 @@ class LeaderAuthModel {
     return db.collection(this.collectionName).findOne({ _id: new ObjectId(id) });
   }
 
+  static async deleteByTeamId(teamId) {
+    if (!ObjectId.isValid(teamId)) {
+      throw new Error('Invalid team ID');
+    }
+
+    const db = getDB();
+
+    const result = await db.collection(this.collectionName).deleteMany({
+      team_id: new ObjectId(teamId),
+    });
+
+    return result.deletedCount;
+  }
+
+  static async deleteAllLeaders() {
+    const db = getDB();
+
+    const result = await db.collection(this.collectionName).deleteMany({});
+
+    return result.deletedCount;
+  }
+
   static async isNonLeaderAccount(email) {
     const db = getDB();
     const normalizedEmail = normalizeEmail(email);

@@ -20,9 +20,11 @@ const ProjectCard = ({ title, description, isOpen, onClick }) => {
         }
       }}
       className={`cursor-pointer overflow-hidden border-2 transition-all duration-300 relative
-                ${isOpen
-          ? 'border-[#ce4df0] bg-[#0b0b1e] shadow-[4px_4px_0_#ce4df0] col-span-1 md:col-span-2 row-span-2'
-          : 'border-[#5c6eea] bg-[#0b0b1e]/60 hover:bg-[#0b0b1e] hover:shadow-[2px_2px_0_#5c6eea]'}
+                ${
+                  isOpen
+                    ? "border-[#ce4df0] bg-[#0b0b1e] shadow-[4px_4px_0_#ce4df0] col-span-1 md:col-span-2 row-span-2"
+                    : "border-[#5c6eea] bg-[#0b0b1e]/60 hover:bg-[#0b0b1e] hover:shadow-[2px_2px_0_#5c6eea]"
+                }
             `}
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
@@ -30,14 +32,22 @@ const ProjectCard = ({ title, description, isOpen, onClick }) => {
     >
       <div className="p-6 flex flex-col h-full justify-between gap-4">
         <div className="flex justify-between items-start">
-          <h2 className={`font-['Outfit'] uppercase tracking-wider leading-none transition-all duration-300
-                        ${isOpen ? 'text-3xl text-[#a9e93f]' : 'text-2xl text-white'}`}>
+          <h2
+            className={`font-['Outfit'] uppercase tracking-wider leading-none transition-all duration-300
+                        ${isOpen ? "text-3xl text-[#a9e93f]" : "text-2xl text-white"}`}
+          >
             {title}
           </h2>
-          <motion.div
-            animate={{ rotate: isOpen ? 90 : 0 }}
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={isOpen ? "#a9e93f" : "#5c6eea"} strokeWidth="2" strokeLinecap="square">
+          <motion.div animate={{ rotate: isOpen ? 90 : 0 }}>
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke={isOpen ? "#a9e93f" : "#5c6eea"}
+              strokeWidth="2"
+              strokeLinecap="square"
+            >
               <path d="M9 18l6-6-6-6" />
             </svg>
           </motion.div>
@@ -91,7 +101,7 @@ const Set2 = ({ embedded = false }) => {
         }
         setLoading(false);
       })
-      .catch(err => {
+      .catch((err) => {
         console.error(err);
         setLoading(false);
       });
@@ -131,7 +141,9 @@ const Set2 = ({ embedded = false }) => {
         )}
 
         {loading && (
-          <div className="text-center text-white font-['Press_Start_2P'] animate-pulse">Loading problems...</div>
+          <div className="text-center text-white font-['Press_Start_2P'] animate-pulse">
+            Loading problems...
+          </div>
         )}
 
         {!loading && projects.length === 0 && (
