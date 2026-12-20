@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import PageWrapper from "../ui/PageWrapper";
 import { getTeamDashboard, logoutLeader } from "../../services/leaderAuthApi";
+import ChangePassword from "./ChangePassword";
 
 const STATUS_STYLES = {
   registered: "border-[#5c6eea] text-[#c7cdfb] bg-[#5c6eea]/15",
@@ -43,7 +44,9 @@ const StatusBadge = ({ status, label }) => (
 );
 
 const EmailStatus = ({ status, label }) => (
-  <span className={`text-xs font-['Outfit'] ${EMAIL_STYLES[status] || EMAIL_STYLES.pending}`}>
+  <span
+    className={`text-xs font-['Outfit'] ${EMAIL_STYLES[status] || EMAIL_STYLES.pending}`}
+  >
     <span aria-hidden="true">{EMAIL_ICONS[status] || "…"} </span>
     {label}
   </span>
@@ -55,14 +58,22 @@ const InfoTile = ({ label, children, wide = false }) => (
       wide ? "sm:col-span-2" : ""
     }`}
   >
-    <dt className="text-[#a9e93f] font-['Outfit'] text-xs sm:text-sm uppercase tracking-widest mb-2">{label}</dt>
-    <dd className="text-white font-['Outfit'] text-lg md:text-xl leading-snug break-words">{children}</dd>
+    <dt className="text-[#a9e93f] font-['Outfit'] text-xs sm:text-sm uppercase tracking-widest mb-2">
+      {label}
+    </dt>
+    <dd className="text-white font-['Outfit'] text-lg md:text-xl leading-snug break-words">
+      {children}
+    </dd>
   </div>
 );
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  const [state, setState] = useState({ status: "loading", data: null, error: "" });
+  const [state, setState] = useState({
+    status: "loading",
+    data: null,
+    error: "",
+  });
   const [copied, setCopied] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
@@ -76,7 +87,10 @@ const Dashboard = () => {
         if (err.name === "AbortError") return;
         if (err.status === 401 || err.status === 403) {
           // Not signed in, session expired, or not a team leader
-          navigate("/leader-login", { replace: true, state: { reason: "expired" } });
+          navigate("/leader-login", {
+            replace: true,
+            state: { reason: "expired" },
+          });
           return;
         }
         setState({
@@ -89,7 +103,7 @@ const Dashboard = () => {
         });
       }
     },
-    [navigate]
+    [navigate],
   );
 
   useEffect(() => {
@@ -107,7 +121,10 @@ const Dashboard = () => {
     } catch {
       /* cookie is cleared server-side when reachable; continue to login page either way */
     }
-    navigate("/leader-login", { replace: true, state: { reason: "logged_out" } });
+    navigate("/leader-login", {
+      replace: true,
+      state: { reason: "logged_out" },
+    });
   };
 
   const copyTeamId = async (teamId) => {
@@ -123,7 +140,10 @@ const Dashboard = () => {
   if (state.status === "loading") {
     return (
       <PageWrapper className="pt-24 pb-16 min-h-screen">
-        <p role="status" className="text-center text-[#a9e93f] font-['Outfit'] text-lg animate-pulse py-24">
+        <p
+          role="status"
+          className="text-center text-[#a9e93f] font-['Outfit'] text-lg animate-pulse py-24"
+        >
           Loading your team dashboard…
         </p>
       </PageWrapper>
@@ -133,7 +153,10 @@ const Dashboard = () => {
   if (state.status === "error") {
     return (
       <PageWrapper className="pt-24 pb-16 min-h-screen">
-        <div role="alert" className="max-w-xl mx-auto text-center flex flex-col items-center gap-5 py-24 px-4">
+        <div
+          role="alert"
+          className="max-w-xl mx-auto text-center flex flex-col items-center gap-5 py-24 px-4"
+        >
           <p className="text-red-300 font-['Outfit'] text-lg">{state.error}</p>
           <button
             type="button"
@@ -166,7 +189,8 @@ const Dashboard = () => {
               {team.team_name}
             </h1>
             <p className="text-white/70 font-['Outfit'] text-lg">
-              Welcome, <span className="text-white">{leader.name || "Team Leader"}</span>
+              Welcome,{" "}
+              <span className="text-white">{leader.name || "Team Leader"}</span>
               {team.college_name ? ` · ${team.college_name}` : ""}
             </p>
           </div>
@@ -181,8 +205,14 @@ const Dashboard = () => {
         </motion.header>
 
         {/* ---------- 5.1 Team information ---------- */}
-        <section aria-labelledby="team-info-heading" className="flex flex-col gap-6">
-          <h2 id="team-info-heading" className="text-2xl md:text-3xl text-white font-['Outfit'] uppercase tracking-wider">
+        <section
+          aria-labelledby="team-info-heading"
+          className="flex flex-col gap-6"
+        >
+          <h2
+            id="team-info-heading"
+            className="text-2xl md:text-3xl text-white font-['Outfit'] uppercase tracking-wider"
+          >
             Team Information
           </h2>
           <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -217,15 +247,23 @@ const Dashboard = () => {
             </InfoTile>
             <InfoTile label="Total Team Members">{team.total_members}</InfoTile>
             <InfoTile label="Registration Date">
-              <time dateTime={team.registered_at || undefined}>{formatDate(team.registered_at)}</time>
+              <time dateTime={team.registered_at || undefined}>
+                {formatDate(team.registered_at)}
+              </time>
             </InfoTile>
           </dl>
         </section>
 
         {/* ---------- 5.2 Team members ---------- */}
-        <section aria-labelledby="members-heading" className="flex flex-col gap-6">
+        <section
+          aria-labelledby="members-heading"
+          className="flex flex-col gap-6"
+        >
           <div className="flex items-baseline justify-between gap-4 flex-wrap">
-            <h2 id="members-heading" className="text-2xl md:text-3xl text-white font-['Outfit'] uppercase tracking-wider">
+            <h2
+              id="members-heading"
+              className="text-2xl md:text-3xl text-white font-['Outfit'] uppercase tracking-wider"
+            >
               Team Members
             </h2>
             <span className="text-white/60 font-['Outfit'] text-sm uppercase tracking-widest">
@@ -236,32 +274,67 @@ const Dashboard = () => {
           {/* Table on larger screens */}
           <div className="hidden md:block overflow-x-auto border border-[#5c6eea] bg-[#0b0b1e]/90">
             <table className="w-full text-left font-['Outfit']">
-              <caption className="sr-only">Registered members of {team.team_name}</caption>
+              <caption className="sr-only">
+                Registered members of {team.team_name}
+              </caption>
               <thead>
                 <tr className="text-[#a9e93f] text-sm uppercase tracking-widest border-b border-[#5c6eea]">
-                  <th scope="col" className="px-5 py-3 font-medium">Full Name</th>
-                  <th scope="col" className="px-5 py-3 font-medium">Email Address</th>
-                  <th scope="col" className="px-5 py-3 font-medium">Contact</th>
-                  <th scope="col" className="px-5 py-3 font-medium">Status</th>
+                  <th scope="col" className="px-5 py-3 font-medium">
+                    Full Name
+                  </th>
+                  <th scope="col" className="px-5 py-3 font-medium">
+                    Email Address
+                  </th>
+                  <th scope="col" className="px-5 py-3 font-medium">
+                    Contact
+                  </th>
+                  <th scope="col" className="px-5 py-3 font-medium">
+                    Status
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {members.map((m) => (
-                  <tr key={m.email || m.role} className="border-b border-white/10 last:border-0 align-top">
-                    <th scope="row" className="px-5 py-4 font-normal text-white">
+                  <tr
+                    key={m.email || m.role}
+                    className="border-b border-white/10 last:border-0 align-top"
+                  >
+                    <th
+                      scope="row"
+                      className="px-5 py-4 font-normal text-white"
+                    >
                       <span className="block text-lg">{m.name || "—"}</span>
-                      <span className={`text-xs uppercase tracking-widest ${m.is_leader ? "text-[#ce4df0]" : "text-white/50"}`}>
+                      <span
+                        className={`text-xs uppercase tracking-widest ${m.is_leader ? "text-[#ce4df0]" : "text-white/50"}`}
+                      >
                         {m.role}
                       </span>
                     </th>
-                    <td className="px-5 py-4 text-white/85 break-all">{m.email || "—"}</td>
+                    <td className="px-5 py-4 text-white/85 break-all">
+                      {m.email || "—"}
+                    </td>
                     <td className="px-5 py-4 text-white/85">
-                      {m.phone ? <a href={`tel:${m.phone}`} className="hover:text-[#a9e93f]">{m.phone}</a> : <span className="text-white/40">Not provided</span>}
+                      {m.phone ? (
+                        <a
+                          href={`tel:${m.phone}`}
+                          className="hover:text-[#a9e93f]"
+                        >
+                          {m.phone}
+                        </a>
+                      ) : (
+                        <span className="text-white/40">Not provided</span>
+                      )}
                     </td>
                     <td className="px-5 py-4">
                       <div className="flex flex-col gap-1.5 items-start">
-                        <StatusBadge status={m.registration_status} label={m.registration_status_label} />
-                        <EmailStatus status={m.confirmation_email} label={m.confirmation_email_label} />
+                        <StatusBadge
+                          status={m.registration_status}
+                          label={m.registration_status_label}
+                        />
+                        <EmailStatus
+                          status={m.confirmation_email}
+                          label={m.confirmation_email_label}
+                        />
                       </div>
                     </td>
                   </tr>
@@ -271,29 +344,51 @@ const Dashboard = () => {
           </div>
 
           {/* Cards on phones */}
-          <ul className="md:hidden flex flex-col gap-4" aria-label={`Registered members of ${team.team_name}`}>
+          <ul
+            className="md:hidden flex flex-col gap-4"
+            aria-label={`Registered members of ${team.team_name}`}
+          >
             {members.map((m) => (
-              <li key={m.email || m.role} className="bg-[#0b0b1e]/90 border border-[#5c6eea] p-5 flex flex-col gap-3">
+              <li
+                key={m.email || m.role}
+                className="bg-[#0b0b1e]/90 border border-[#5c6eea] p-5 flex flex-col gap-3"
+              >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="text-white text-lg font-['Outfit'] break-words">{m.name || "—"}</h3>
-                    <p className={`text-xs uppercase tracking-widest font-['Outfit'] ${m.is_leader ? "text-[#ce4df0]" : "text-white/50"}`}>
+                    <h3 className="text-white text-lg font-['Outfit'] break-words">
+                      {m.name || "—"}
+                    </h3>
+                    <p
+                      className={`text-xs uppercase tracking-widest font-['Outfit'] ${m.is_leader ? "text-[#ce4df0]" : "text-white/50"}`}
+                    >
                       {m.role}
                     </p>
                   </div>
-                  <StatusBadge status={m.registration_status} label={m.registration_status_label} />
+                  <StatusBadge
+                    status={m.registration_status}
+                    label={m.registration_status_label}
+                  />
                 </div>
                 <dl className="grid grid-cols-[auto,1fr] gap-x-3 gap-y-1 text-sm font-['Outfit']">
                   <dt className="text-white/50">Email</dt>
                   <dd className="text-white/85 break-all">{m.email || "—"}</dd>
                   <dt className="text-white/50">Contact</dt>
-                  <dd className="text-white/85">{m.phone || <span className="text-white/40">Not provided</span>}</dd>
+                  <dd className="text-white/85">
+                    {m.phone || (
+                      <span className="text-white/40">Not provided</span>
+                    )}
+                  </dd>
                 </dl>
-                <EmailStatus status={m.confirmation_email} label={m.confirmation_email_label} />
+                <EmailStatus
+                  status={m.confirmation_email}
+                  label={m.confirmation_email_label}
+                />
               </li>
             ))}
           </ul>
         </section>
+        {/* ---------- 5.3 Change Password ---------- */}
+        <ChangePassword />
       </div>
     </PageWrapper>
   );

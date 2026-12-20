@@ -1,130 +1,46 @@
-import { API_BASE_URL as API_ROOT } from "../config/api";
+import { API_BASE_URL as API_ROOT } from '../config/api';
 
 export const LEADER_AUTH_ENDPOINTS = {
   login: `${API_ROOT}/v1/auth/leader/login`,
   session: `${API_ROOT}/v1/auth/leader/session`,
   logout: `${API_ROOT}/v1/auth/leader/logout`,
   dashboard: `${API_ROOT}/v1/team/dashboard`,
+  requestPasswordReset: `${API_ROOT}/v1/auth/leader/forgot-password/request`,
+  resetPassword: `${API_ROOT}/v1/auth/leader/forgot-password/reset`,
+  changePassword: `${API_ROOT}/v1/auth/leader/change-password`,
 };
 
-const parseResponsePayload = async (response) => {
-  const contentType = response.headers.get("content-type") || "";
-  if (contentType.includes("application/json")) {
-    try {
-      return await response.json();
-    } catch {
-      return {};
-    }
-  }
-  return {};
-};
+async function parseResponse(response) {
+  try { return response.headers.get('content-type')?.includes('application/json') ? await response.json() : {}; }
+  catch { return {}; }
+}
 
-const buildAuthError = (response, payload) => {
-  const retryAfterHeader = response.headers.get("Retry-After");
-  const retryAfterSeconds =
-    payload?.retryAfterSeconds ??
-    (retryAfterHeader && !Number.isNaN(Number(retryAfterHeader))
-      ? Number(retryAfterHeader)
-      : undefined);
-
-  const error = new Error(
-    payload?.message || `Authentication request failed (HTTP ${response.status})`
-  );
+function makeError(response, payload) {
+  const error = new Error(payload?.message || `Request failed (HTTP ${response.status})`);
   error.status = response.status;
   error.code = payload?.code || null;
-  error.attemptsRemaining =
-    typeof payload?.attemptsRemaining === "number"
-      ? payload.attemptsRemaining
-      : undefined;
-  error.retryAfterSeconds = retryAfterSeconds;
+  error.attemptsRemaining = payload?.attemptsRemaining;
+  error.retryAfterSeconds = payload?.retryAfterSeconds || Number(response.headers.get('Retry-After')) || undefined;
   return error;
-};
-
-/**
- * Authenticates a registered team leader.
- * Relies exclusively on backend-managed HttpOnly, Secure, SameSite cookies.
- */
-export async function loginLeader({ email, password }) {
-  const response = await fetch(LEADER_AUTH_ENDPOINTS.login, {
-    method: "POST",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      email: email.trim().toLowerCase(),
-      password,
-    }),
-  });
-
-  const payload = await parseResponsePayload(response);
-
-  if (!response.ok || payload?.success === false) {
-    throw buildAuthError(response, payload);
-  }
-
-  return payload;
 }
 
-/**
- * Verifies the active HttpOnly cookie session with the backend.
- */
-export async function getLeaderSession() {
-  const response = await fetch(LEADER_AUTH_ENDPOINTS.session, {
-    method: "GET",
-    credentials: "include",
-    headers: {
-      Accept: "application/json",
-    },
-  });
-
-  const payload = await parseResponsePayload(response);
-
-  if (!response.ok || payload?.success === false) {
-    throw buildAuthError(response, payload);
-  }
-
-  return payload;
-}
-
-/**
- * Terminates the backend session and clears the HttpOnly JWT cookie.
- */
-export async function logoutLeader() {
-  const response = await fetch(LEADER_AUTH_ENDPOINTS.logout, {
-    method: "POST",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-
-  const payload = await parseResponsePayload(response);
-
-  if (!response.ok || payload?.success === false) {
-    throw buildAuthError(response, payload);
-  }
-
-  return payload;
-}
-
-/**
- * Loads the logged-in team leader's own team dashboard.
- * The backend decides which team from the session cookie; no team id is sent.
- */
-export async function getTeamDashboard({ signal } = {}) {
-  const response = await fetch(LEADER_AUTH_ENDPOINTS.dashboard, {
-    method: "GET",
-    credentials: "include",
-    headers: { Accept: "application/json" },
+async function request(url, { method = 'GET', body, signal } = {}) {
+  const response = await fetch(url, {
+    method,
+    credentials: 'include',
+    headers: { Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    ...(body ? { body: JSON.stringify(body) } : {}),
     signal,
   });
-
-  const payload = await parseResponsePayload(response);
-
-  if (!response.ok || payload?.success === false) {
-    throw buildAuthError(response, payload);
-  }
-
+  const payload = await parseResponse(response);
+  if (!response.ok || payload?.success === false) throw makeError(response, payload);
   return payload;
 }
+
+export const loginLeader = ({ email, password }) => request(LEADER_AUTH_ENDPOINTS.login, { method: 'POST', body: { email: email.trim().toLowerCase(), password } });
+export const getLeaderSession = () => request(LEADER_AUTH_ENDPOINTS.session);
+export const logoutLeader = () => request(LEADER_AUTH_ENDPOINTS.logout, { method: 'POST', body: {} });
+export const getTeamDashboard = ({ signal } = {}) => request(LEADER_AUTH_ENDPOINTS.dashboard, { signal });
+export const requestLeaderPasswordReset = (email) => request(LEADER_AUTH_ENDPOINTS.requestPasswordReset, { method: 'POST', body: { email: email.trim().toLowerCase() } });
+export const resetLeaderPassword = ({ email, otp, newPassword }) => request(LEADER_AUTH_ENDPOINTS.resetPassword, { method: 'POST', body: { email: email.trim().toLowerCase(), otp, newPassword } });
+export const changeLeaderPassword = ({ currentPassword, newPassword }) => request(LEADER_AUTH_ENDPOINTS.changePassword, { method: 'POST', body: { currentPassword, newPassword } });

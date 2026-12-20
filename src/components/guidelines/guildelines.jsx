@@ -4,8 +4,7 @@ import { motion } from "framer-motion";
 import PageWrapper from "../ui/PageWrapper";
 import NeonIcon from "../ui/NeonIcon";
 
-const BASE_SERVER_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
-const API_URL = `${BASE_SERVER_URL.replace(/\/$/, "")}/api`;
+import { apiUrl } from "../../config/api";
 
 const GUIDELINE_ICONS = [
   "users",
@@ -40,7 +39,7 @@ const Guidelines = () => {
         setLoading(true);
         setError("");
 
-        const response = await fetch(`${API_URL}/guidelines`, {
+        const response = await fetch(apiUrl("/guidelines"), {
           signal: controller.signal,
         });
 
