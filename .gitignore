@@ -24,6 +24,7 @@ dist-ssr
 *.sw?
 .env
 .env.local
+.env.testing.local
 sheets_creds.json
 .dev-outbox/
 # Local email outbox (contains one-time passwords)
