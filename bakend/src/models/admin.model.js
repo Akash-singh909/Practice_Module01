@@ -35,7 +35,8 @@ class AdminModel {
       email: adminData.email,
       password: hashedPassword,
       name: adminData.name || '',
-      role: 'admin',
+      role: adminData.role || 'admin',
+      status: 'active',
       created_at: new Date(),
       updated_at: new Date()
     };
@@ -69,6 +70,20 @@ class AdminModel {
       { $set: updateData }
     );
 
+    return await this.getById(id);
+  }
+
+  // Update support account role/status without touching the password.
+  static async updateAccess(id, updates) {
+    const db = getDB();
+    const allowed = {};
+    if (updates.role) allowed.role = updates.role;
+    if (updates.status) allowed.status = updates.status;
+    allowed.updated_at = new Date();
+    await db.collection(this.collectionName).updateOne(
+      { _id: new ObjectId(id) },
+      { $set: allowed }
+    );
     return await this.getById(id);
   }
 

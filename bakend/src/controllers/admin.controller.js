@@ -34,9 +34,10 @@ class AdminController {
 
       // Create admin
       const admin = await AdminModel.create({
-        email,
+        email: email.trim().toLowerCase(),
         password,
-        name
+        name,
+        role: 'admin'
       });
 
       // Generate JWT token (expires in 1 day)
@@ -80,12 +81,16 @@ class AdminController {
       }
 
       // Find admin by email
-      const admin = await AdminModel.getByEmail(email);
+      const admin = await AdminModel.getByEmail(email.trim().toLowerCase());
       if (!admin) {
         return res.status(401).json({
           success: false,
           message: 'Invalid email or password'
         });
+      }
+
+      if (admin.status === 'inactive') {
+        return res.status(403).json({ success: false, message: 'This account has been deactivated. Contact the administrator.' });
       }
 
       // Verify password
@@ -169,6 +174,68 @@ class AdminController {
         success: false,
         message: error.message
       });
+    }
+  }
+
+  // Admin-only: create a support manager or support agent account.
+  static async createSupportUser(req, res) {
+    try {
+      const { name, email, password, role } = req.body;
+      const allowedRoles = ['support_manager', 'support_agent'];
+      if (!name || !email || !password || !role) {
+        return res.status(400).json({ success: false, message: 'Name, email, password and role are required.' });
+      }
+      if (!allowedRoles.includes(role)) {
+        return res.status(400).json({ success: false, message: 'Role must be support_manager or support_agent.' });
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return res.status(400).json({ success: false, message: 'Invalid email format.' });
+      }
+      if (password.length < 8) {
+        return res.status(400).json({ success: false, message: 'Password must be at least 8 characters long.' });
+      }
+      const user = await AdminModel.create({ name: name.trim(), email: email.trim().toLowerCase(), password, role });
+      return res.status(201).json({ success: true, message: 'Support account created successfully.', data: user });
+    } catch (error) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+  }
+
+  // Admin-only: list support accounts (never returns password hashes).
+  static async getSupportUsers(req, res) {
+    try {
+      const users = (await AdminModel.getAll()).filter(user => ['support_manager', 'support_agent'].includes(user.role));
+      return res.status(200).json({ success: true, count: users.length, data: users });
+    } catch (error) {
+      return res.status(500).json({ success: false, message: error.message });
+    }
+  }
+
+  // Admin-only: change a support user's role or deactivate/reactivate the account.
+  static async updateSupportUser(req, res) {
+    try {
+      const { id } = req.params;
+      const { role, status } = req.body;
+      const allowedRoles = ['support_manager', 'support_agent'];
+      const allowedStatuses = ['active', 'inactive'];
+      if (!role && !status) {
+        return res.status(400).json({ success: false, message: 'Provide role or status to update.' });
+      }
+      if (role && !allowedRoles.includes(role)) {
+        return res.status(400).json({ success: false, message: 'Invalid support role.' });
+      }
+      if (status && !allowedStatuses.includes(status)) {
+        return res.status(400).json({ success: false, message: 'Status must be active or inactive.' });
+      }
+      const existing = await AdminModel.getById(id);
+      if (!existing || !['support_manager', 'support_agent'].includes(existing.role)) {
+        return res.status(404).json({ success: false, message: 'Support account not found.' });
+      }
+      const updated = await AdminModel.updateAccess(id, { role, status });
+      const { password, ...safeUser } = updated;
+      return res.status(200).json({ success: true, message: 'Support account updated.', data: safeUser });
+    } catch (error) {
+      return res.status(400).json({ success: false, message: error.message });
     }
   }
 }
