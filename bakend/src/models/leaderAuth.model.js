@@ -27,14 +27,26 @@ class LeaderAuthModel {
     const result = await getDB().collection(this.collectionName).insertOne(doc);
     return this.sanitizeLeader({ _id: result.insertedId, ...doc });
   }
-  static async findByEmail(email) {
+  static async findByEmail(email, session) {
     const normalizedEmail = normalizeEmail(email);
-    return normalizedEmail ? getDB().collection(this.collectionName).findOne({ email: normalizedEmail }) : null;
+    return normalizedEmail ? getDB().collection(this.collectionName).findOne({ email: normalizedEmail }, session ? { session } : {}) : null;
   }
   static async findById(id) {
     if (!ObjectId.isValid(id)) return null;
     return getDB().collection(this.collectionName).findOne({ _id: new ObjectId(id) });
   }
+
+  static async updateLeaderProfile(leaderId, { name, email, phone }, session) {
+    const normalizedEmail = normalizeEmail(email);
+    const options = session ? { session } : {};
+    const result = await getDB().collection(this.collectionName).updateOne(
+      { _id: leaderId instanceof ObjectId ? leaderId : new ObjectId(leaderId) },
+      { $set: { name: String(name || '').trim(), email: normalizedEmail, phone: String(phone || '').trim(), updated_at: new Date() } },
+      options
+    );
+    return result.matchedCount === 1;
+  }
+
   static async deleteByTeamId(teamId) {
     if (!ObjectId.isValid(teamId)) throw new Error('Invalid team ID');
     return (await getDB().collection(this.collectionName).deleteMany({ team_id: new ObjectId(teamId) })).deletedCount;

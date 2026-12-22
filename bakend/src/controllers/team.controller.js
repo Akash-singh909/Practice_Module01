@@ -116,6 +116,19 @@ class TeamController {
         members[key] = member || {};
       }
 
+      // CodeBug teams must contain exactly four complete participants:
+      // one team leader and three team members.
+      const incompleteMemberKey = MEMBER_KEYS.find((key) =>
+        !members[key].name || !members[key].email || !/^\d{10}$/.test(members[key].phone || '')
+      );
+      if (!leader.phone || !/^\d{10}$/.test(leader.phone) || incompleteMemberKey) {
+        return res.status(400).json({
+          success: false,
+          code: 'TEAM_REQUIRES_FOUR_MEMBERS',
+          message: 'A team must register exactly four participants. Enter the name, valid email and 10-digit contact number for the team leader and all three members.'
+        });
+      }
+
       const allEmails = [leader.email, ...MEMBER_KEYS.map((k) => members[k].email).filter(Boolean)];
       if (new Set(allEmails).size !== allEmails.length) {
         return res.status(400).json({

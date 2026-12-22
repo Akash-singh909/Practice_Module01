@@ -5,6 +5,7 @@ export const LEADER_AUTH_ENDPOINTS = {
   session: `${API_ROOT}/v1/auth/leader/session`,
   logout: `${API_ROOT}/v1/auth/leader/logout`,
   dashboard: `${API_ROOT}/v1/team/dashboard`,
+  updateMember: (memberKey) => `${API_ROOT}/v1/team/members/${encodeURIComponent(memberKey)}`,
   requestPasswordReset: `${API_ROOT}/v1/auth/leader/forgot-password/request`,
   resetPassword: `${API_ROOT}/v1/auth/leader/forgot-password/reset`,
   changePassword: `${API_ROOT}/v1/auth/leader/change-password`,
@@ -44,3 +45,9 @@ export const getTeamDashboard = ({ signal } = {}) => request(LEADER_AUTH_ENDPOIN
 export const requestLeaderPasswordReset = (email) => request(LEADER_AUTH_ENDPOINTS.requestPasswordReset, { method: 'POST', body: { email: email.trim().toLowerCase() } });
 export const resetLeaderPassword = ({ email, otp, newPassword }) => request(LEADER_AUTH_ENDPOINTS.resetPassword, { method: 'POST', body: { email: email.trim().toLowerCase(), otp, newPassword } });
 export const changeLeaderPassword = ({ currentPassword, newPassword }) => request(LEADER_AUTH_ENDPOINTS.changePassword, { method: 'POST', body: { currentPassword, newPassword } });
+
+export const updateTeamMember = ({ memberKey, mode, name, email, phone }) =>
+  request(LEADER_AUTH_ENDPOINTS.updateMember(memberKey), {
+    method: 'PATCH',
+    body: { mode, name, email, phone },
+  });

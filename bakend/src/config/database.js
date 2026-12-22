@@ -31,6 +31,11 @@ const connectDB = async () => {
   }
 };
 
+const getClient = () => {
+  if (!client) throw new Error('Database client not initialized. Call connectDB first.');
+  return client;
+};
+
 const getDB = () => {
   if (!db) {
     throw new Error('Database not initialized. Call connectDB first.');
@@ -50,5 +55,6 @@ const closeDB = async () => {
 module.exports = {
   connectDB,
   getDB,
+  getClient,
   closeDB,
 };

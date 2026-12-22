@@ -52,10 +52,13 @@ class TeamModel {
   }
 
   // Get team by ID
-  static async getById(id) {
+  static async getById(id, session) {
     if (!ObjectId.isValid(id)) return null;
     const db = getDB();
-    return await db.collection(this.collectionName).findOne({ _id: new ObjectId(id) });
+    return await db.collection(this.collectionName).findOne(
+      { _id: new ObjectId(id) },
+      session ? { session } : {}
+    );
   }
 
   // Create new team (assigns a unique, human-readable team_code)
@@ -135,6 +138,38 @@ class TeamModel {
       { $set: updateData }
     );
     return await this.getById(id);
+  }
+
+
+  // Check whether an email is already used by another registered team.
+  static async isEmailUsedByAnotherTeam(email, teamId) {
+    const normalized = String(email || '').trim().toLowerCase();
+    if (!normalized) return false;
+    const escaped = normalized.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const exactEmail = new RegExp(`^${escaped}$`, 'i');
+    const teamObjectId = teamId instanceof ObjectId ? teamId : new ObjectId(teamId);
+    return Boolean(await getDB().collection(this.collectionName).findOne({
+      _id: { $ne: teamObjectId },
+      $or: [
+        { 'leader.email': exactEmail },
+        { 'member2.email': exactEmail },
+        { 'member3.email': exactEmail },
+        { 'member4.email': exactEmail },
+      ],
+    }, { projection: { _id: 1 } }));
+  }
+
+  // A single-document update keeps a replacement atomic: old member data is
+  // replaced in one MongoDB operation, so the team is never left with 3 members.
+  static async updateMemberSlot(teamId, memberKey, memberData, session) {
+    if (!['leader', ...MEMBER_KEYS].includes(memberKey)) throw new Error('Invalid team member.');
+    const result = await getDB().collection(this.collectionName).updateOne(
+      { _id: teamId instanceof ObjectId ? teamId : new ObjectId(teamId) },
+      { $set: { [memberKey]: memberData, updated_at: new Date() } },
+      session ? { session } : {}
+    );
+    if (!result.matchedCount) return null;
+    return this.getById(teamId, session);
   }
 
   // Delete team by ID
