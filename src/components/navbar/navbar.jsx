@@ -12,6 +12,7 @@ const PAGE_LINKS = [
   { to: "/guidelines", label: "Guidelines" },
   { to: "/problem-statements", label: "Problem Statements", short: "Problems" },
   { to: "/info", label: "Info" },
+  { to: "/support", label: "Support" },
 ];
 
 // Sections on the Home page

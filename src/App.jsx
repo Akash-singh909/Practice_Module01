@@ -21,10 +21,15 @@ const Register = React.lazy(() => import("./components/register/register.jsx"));
 const LeaderLogin = React.lazy(
   () => import("./components/leaderLogin/LeaderLogin.jsx"),
 );
-const ForgotPassword = React.lazy(() => import("./components/leaderLogin/ForgotPassword.jsx"));
+const ForgotPassword = React.lazy(
+  () => import("./components/leaderLogin/ForgotPassword.jsx"),
+);
 
 const Dashboard = React.lazy(
   () => import("./components/dashboard/Dashboard.jsx"),
+);
+const SupportTickets = React.lazy(
+  () => import("./components/dashboard/SupportTickets.jsx"),
 );
 
 // Initialize GA
@@ -131,6 +136,15 @@ const AppRoutes = () => {
           }
         />
         <Route
+          path="/support"
+          element={
+            <div>
+              <Navbar />
+              <SupportTickets />
+            </div>
+          }
+        />
+        <Route
           path="/leader-login"
           element={
             <div>
@@ -142,12 +156,12 @@ const AppRoutes = () => {
         <Route
           path="/leader-forgot-password"
           element={
-           <div>
+            <div>
               <Navbar />
               <ForgotPassword />
-          </div>
+            </div>
           }
-         />
+        />
       </Routes>
     </Suspense>
   );

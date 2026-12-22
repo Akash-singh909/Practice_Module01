@@ -619,6 +619,254 @@ const ProblemStatementEditor = ({ token }) => {
   );
 };
 
+
+const SupportWorkspace = ({ token, adminUser }) => {
+  const [tickets, setTickets] = useState([]);
+  const [selectedTicket, setSelectedTicket] = useState(null);
+  const [filter, setFilter] = useState("all");
+  const [loadingTickets, setLoadingTickets] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [reply, setReply] = useState("");
+  const [priority, setPriority] = useState("normal");
+  const [status, setStatus] = useState("open");
+  const [assigneeId, setAssigneeId] = useState("");
+
+  const role = adminUser?.role || "admin";
+  const canAssign = role === "admin" || role === "support_manager";
+
+  const loadTickets = async () => {
+    setLoadingTickets(true);
+    setError("");
+    try {
+      const query = filter === "all" ? "" : `?status=${encodeURIComponent(filter)}`;
+      const response = await fetch(`${API_BASE}/support-tickets/staff${query}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Unable to load support tickets.");
+      }
+      setTickets(result.data || []);
+      if (selectedTicket) {
+        const refreshed = (result.data || []).find((item) => item._id === selectedTicket._id);
+        if (refreshed) setSelectedTicket(refreshed);
+      }
+    } catch (err) {
+      setError(err.message || "Unable to load support tickets.");
+    } finally {
+      setLoadingTickets(false);
+    }
+  };
+
+  useEffect(() => {
+    loadTickets();
+    // Refresh when status filter changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filter, token]);
+
+  const openTicket = async (ticketId) => {
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch(`${API_BASE}/support-tickets/staff/${ticketId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Unable to open ticket.");
+      setSelectedTicket(result.data);
+      setStatus(result.data.status || "open");
+      setPriority(result.data.priority || "normal");
+      setAssigneeId(result.data.assigned_to || "");
+    } catch (err) {
+      setError(err.message || "Unable to open ticket.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const sendReply = async (event) => {
+    event.preventDefault();
+    if (!reply.trim() || !selectedTicket) return;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch(`${API_BASE}/support-tickets/staff/${selectedTicket._id}/replies`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ message: reply.trim() }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Reply could not be sent.");
+      setSelectedTicket(result.data);
+      setReply("");
+      await loadTickets();
+    } catch (err) {
+      setError(err.message || "Reply could not be sent.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const saveTicket = async () => {
+    if (!selectedTicket) return;
+    const payload = { status, priority };
+    if (canAssign) payload.assigned_to = assigneeId.trim() || null;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch(`${API_BASE}/support-tickets/staff/${selectedTicket._id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Ticket update failed.");
+      setSelectedTicket(result.data);
+      await loadTickets();
+    } catch (err) {
+      setError(err.message || "Ticket update failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const addInternalNote = async () => {
+    const message = window.prompt("Enter an internal note (only support staff can see it):");
+    if (!message?.trim() || !selectedTicket) return;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch(`${API_BASE}/support-tickets/staff/${selectedTicket._id}/notes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ message: message.trim() }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Internal note could not be saved.");
+      await openTicket(selectedTicket._id);
+    } catch (err) {
+      setError(err.message || "Internal note could not be saved.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const pretty = (value) => String(value || "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  const dateText = (value) => value ? new Date(value).toLocaleString() : "—";
+
+  return (
+    <section className="max-w-7xl mx-auto">
+      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
+        <div>
+          <p className="text-[#a9e93f] text-sm tracking-widest uppercase">CodeBug Helpdesk</p>
+          <h2 className="text-2xl md:text-3xl text-white font-['Press_Start_2P'] mt-3">Support Tickets</h2>
+          <p className="text-gray-400 mt-3">Signed in as {adminUser?.name || adminUser?.email || "Support Staff"} · {pretty(role)}</p>
+        </div>
+        <button onClick={loadTickets} className="px-5 py-3 border border-[#a9e93f] text-[#a9e93f] hover:bg-[#a9e93f] hover:text-black" disabled={loadingTickets}>
+          {loadingTickets ? "REFRESHING..." : "REFRESH TICKETS"}
+        </button>
+      </div>
+
+      {error && <div className="mb-5 p-3 border border-red-500 text-red-300 bg-red-950/30">{error}</div>}
+
+      <div className="flex flex-wrap gap-2 mb-5">
+        {["all", "open", "in_progress", "awaiting_response", "resolved", "closed"].map((item) => (
+          <button key={item} onClick={() => setFilter(item)} className={`px-3 py-2 border text-sm ${filter === item ? "bg-[#a9e93f] text-black border-[#a9e93f]" : "border-gray-700 text-gray-300 hover:border-[#a9e93f]"}`}>
+            {pretty(item)}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(280px,0.85fr)_minmax(0,1.5fr)] gap-5">
+        <div className="space-y-3">
+          <div className="flex justify-between text-gray-400 text-sm px-1">
+            <span>{tickets.length} ticket(s)</span><span>Newest activity first</span>
+          </div>
+          {loadingTickets && <p className="text-gray-400 p-4">Loading tickets...</p>}
+          {!loadingTickets && tickets.length === 0 && <div className="border border-gray-800 bg-[#0b0b1e] p-6 text-gray-400">No tickets found for this filter.</div>}
+          {tickets.map((ticket) => (
+            <button key={ticket._id} onClick={() => openTicket(ticket._id)} className={`w-full text-left p-4 border bg-[#0b0b1e] transition-colors ${selectedTicket?._id === ticket._id ? "border-[#a9e93f]" : "border-gray-800 hover:border-[#5c6eea]"}`}>
+              <div className="flex justify-between gap-3 mb-2">
+                <span className="text-[#a9e93f] text-xs">{ticket.ticket_number || ticket._id}</span>
+                <span className="text-xs text-gray-400">{pretty(ticket.status)}</span>
+              </div>
+              <h3 className="text-white font-semibold">{ticket.subject}</h3>
+              <p className="text-gray-400 text-sm mt-2">{ticket.team_name || ticket.leader_name || ticket.leader_email || "Team leader"}</p>
+              <div className="flex justify-between gap-2 mt-3 text-xs text-gray-500">
+                <span>{pretty(ticket.priority)} priority</span><span>{dateText(ticket.updated_at)}</span>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        <div className="border border-gray-800 bg-[#0b0b1e] min-h-[480px]">
+          {!selectedTicket ? (
+            <div className="h-full min-h-[480px] flex items-center justify-center text-center p-8 text-gray-500">
+              Select a ticket to view its details and conversation.
+            </div>
+          ) : (
+            <div className="p-4 md:p-6">
+              <div className="border-b border-gray-800 pb-4 mb-4">
+                <div className="flex flex-wrap justify-between gap-3">
+                  <div>
+                    <p className="text-[#a9e93f] text-xs">{selectedTicket.ticket_number}</p>
+                    <h3 className="text-xl md:text-2xl text-white mt-2">{selectedTicket.subject}</h3>
+                    <p className="text-gray-400 text-sm mt-2">{selectedTicket.team_name} · {selectedTicket.leader_name} · {selectedTicket.leader_email}</p>
+                  </div>
+                  <span className="h-fit px-3 py-1 border border-[#5c6eea] text-[#a9e93f] text-xs">{pretty(selectedTicket.category)}</span>
+                </div>
+                <p className="text-gray-300 whitespace-pre-wrap mt-4">{selectedTicket.description}</p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                <label className="text-gray-400 text-xs">STATUS
+                  <select value={status} onChange={(e) => setStatus(e.target.value)} className="block w-full mt-2 bg-[#151515] border border-gray-700 text-white p-2">
+                    {["open", "in_progress", "awaiting_response", "resolved", "closed"].map((v) => <option key={v} value={v}>{pretty(v)}</option>)}
+                  </select>
+                </label>
+                <label className="text-gray-400 text-xs">PRIORITY
+                  <select value={priority} onChange={(e) => setPriority(e.target.value)} className="block w-full mt-2 bg-[#151515] border border-gray-700 text-white p-2">
+                    {["low", "normal", "high", "urgent"].map((v) => <option key={v} value={v}>{pretty(v)}</option>)}
+                  </select>
+                </label>
+                {canAssign && <label className="text-gray-400 text-xs">ASSIGNEE ID
+                  <input value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)} placeholder="Paste support user ID" className="block w-full mt-2 bg-[#151515] border border-gray-700 text-white p-2" />
+                </label>}
+              </div>
+              <div className="flex flex-wrap gap-2 mb-5">
+                <button onClick={saveTicket} disabled={busy} className="px-4 py-2 bg-[#5c6eea] text-white hover:bg-[#4a5bc4] disabled:opacity-50">Save ticket changes</button>
+                <button onClick={addInternalNote} disabled={busy} className="px-4 py-2 border border-[#ce4df0] text-[#ce4df0] hover:bg-[#ce4df0] hover:text-black disabled:opacity-50">Add internal note</button>
+              </div>
+
+              <h4 className="text-[#a9e93f] font-semibold mb-3">Conversation & internal notes</h4>
+              <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1 mb-5">
+                {(selectedTicket.messages || []).map((message, index) => (
+                  <div key={`${message.created_at || index}-${index}`} className={`p-3 border ${message.internal ? "border-[#ce4df0] bg-[#ce4df0]/10" : "border-gray-800 bg-[#151515]"}`}>
+                    <div className="flex flex-wrap justify-between gap-2 text-xs mb-2">
+                      <span className={message.internal ? "text-[#ce4df0]" : "text-[#a9e93f]"}>{message.sender_name || pretty(message.sender_role)} {message.internal ? "· INTERNAL NOTE" : ""}</span>
+                      <span className="text-gray-500">{dateText(message.created_at)}</span>
+                    </div>
+                    <p className="text-gray-200 whitespace-pre-wrap text-sm">{message.body}</p>
+                  </div>
+                ))}
+              </div>
+              <form onSubmit={sendReply} className="border-t border-gray-800 pt-4">
+                <label className="block text-gray-400 text-sm mb-2">Reply to team leader</label>
+                <textarea value={reply} onChange={(e) => setReply(e.target.value)} rows={4} maxLength={5000} placeholder="Write your response..." className="w-full bg-[#151515] border border-gray-700 text-white p-3 resize-y" />
+                <div className="flex justify-between items-center gap-3 mt-3">
+                  <span className="text-xs text-gray-500">{reply.length}/5000</span>
+                  <button type="submit" disabled={busy || !reply.trim()} className="px-5 py-2 bg-[#a9e93f] text-black font-semibold disabled:opacity-50">{busy ? "PLEASE WAIT..." : "SEND REPLY"}</button>
+                </div>
+              </form>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};
+
 const Login = ({ onLogin }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -702,7 +950,7 @@ const Login = ({ onLogin }) => {
 
 const App = () => {
   const [token, setToken] = useState(null);
-  const [, setAdminUser] = useState(null);
+  const [adminUser, setAdminUser] = useState(null);
   const [activeTab, setActiveTab] = useState("teams");
   const [teams, setTeams] = useState([]);
   const [websiteData, setWebsiteData] = useState({});
@@ -786,7 +1034,7 @@ const App = () => {
   useEffect(() => {
     if (!token) return;
     if (activeTab === "teams") fetchTeams();
-    else fetchWebsiteData();
+    else if (activeTab === "content") fetchWebsiteData();
   }, [activeTab, token, fetchTeams, fetchWebsiteData]);
 
   const handleDetailsUpdate = async () => {
@@ -966,6 +1214,12 @@ const App = () => {
         >
           Website Content
         </button>
+        <button
+          onClick={() => setActiveTab("support")}
+          className={`px-6 py-3 border-2 ${activeTab === "support" ? "bg-[#ce4df0] border-white text-white shadow-[4px_4px_0_white]" : "bg-black border-[#ce4df0] text-[#ce4df0]"} font-['Press_Start_2P'] text-xs transition-all`}
+        >
+          Support Tickets
+        </button>
       </div>
 
       {loading && (
@@ -1058,6 +1312,10 @@ const App = () => {
             </div>
           )}
         </div>
+      )}
+
+      {activeTab === "support" && (
+        <SupportWorkspace token={token} adminUser={adminUser} />
       )}
 
       {!loading && activeTab === "content" && (
