@@ -14,7 +14,7 @@ const {
 // It is intentionally reused as both the homepage countdown target and the
 // team-member editing deadline.
 function normalizeEventDateTime(value) {
-  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(value)) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) {
     return null;
   }
   const parsed = new Date(`${value}:00+05:30`);

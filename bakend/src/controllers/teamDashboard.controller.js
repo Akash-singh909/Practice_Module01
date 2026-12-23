@@ -22,7 +22,9 @@ const EDITABLE_MEMBER_KEYS = ['leader', ...TeamModel.MEMBER_KEYS];
 
 async function getRegistrationEditState() {
   const websiteData = await WebsiteDataModel.get();
-  const raw = websiteData?.registration_deadline;
+  // Prefer the dedicated deadline; fall back to the homepage event date/time
+  // for existing records created before the unified deadline field existed.
+  const raw = websiteData?.registration_deadline || websiteData?.date_time;
   const timestamp = raw ? Date.parse(raw) : NaN;
 
   if (!Number.isFinite(timestamp)) {
