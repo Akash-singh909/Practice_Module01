@@ -9,6 +9,18 @@ const {
   FAQModel
 } = require('../models/section.model');
 
+
+// The single Admin General Info date/time is stored as an ISO timestamp in IST.
+// It is intentionally reused as both the homepage countdown target and the
+// team-member editing deadline.
+function normalizeEventDateTime(value) {
+  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(value)) {
+    return null;
+  }
+  const parsed = new Date(`${value}:00+05:30`);
+  return Number.isFinite(parsed.getTime()) ? parsed.toISOString() : null;
+}
+
 class WebsiteDataController {
   // Get website info with all sections
   static async getWebsiteData(req, res) {
@@ -68,11 +80,20 @@ class WebsiteDataController {
         faqs
       } = req.body;
 
-      // Create main website info
+      const eventTimestamp = normalizeEventDateTime(date_time);
+      if (!eventTimestamp) {
+        return res.status(400).json({
+          success: false,
+          message: 'Select a valid event date and time. This also sets the team registration deadline.'
+        });
+      }
+
+      // One timestamp drives both the homepage countdown and team-edit lock.
       const websiteInfo = await WebsiteDataModel.create({
         title,
         short_details,
-        date_time
+        date_time: eventTimestamp,
+        registration_deadline: eventTimestamp
       });
 
       const result = { websiteInfo };
@@ -144,13 +165,26 @@ class WebsiteDataController {
 
       const result = {};
 
-      // Update main website info if provided
-      if (title || short_details || date_time) {
-        const websiteInfo = await WebsiteDataModel.update({
-          title,
-          short_details,
-          date_time
-        });
+      // Updating the event date also updates the registration deadline.
+      // Other General Info edits leave the existing timestamp unchanged.
+      const websiteInfoUpdate = {
+        title,
+        short_details,
+      };
+      if (date_time !== undefined) {
+        const eventTimestamp = normalizeEventDateTime(date_time);
+        if (!eventTimestamp) {
+          return res.status(400).json({
+            success: false,
+            message: 'Select a valid event date and time. This also sets the team registration deadline.'
+          });
+        }
+        websiteInfoUpdate.date_time = eventTimestamp;
+        websiteInfoUpdate.registration_deadline = eventTimestamp;
+      }
+
+      if (title !== undefined || short_details !== undefined || date_time !== undefined) {
+        const websiteInfo = await WebsiteDataModel.update(websiteInfoUpdate);
         result.websiteInfo = websiteInfo;
       }
 

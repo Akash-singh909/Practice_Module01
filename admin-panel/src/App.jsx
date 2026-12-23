@@ -948,6 +948,29 @@ const Login = ({ onLogin }) => {
   );
 };
 
+const toIndiaDateTimeInput = (value) => {
+  if (!value) return "";
+  // Keep older dd/mm/yyyy records usable; the previous countdown treated
+  // date-only values as 10:00 AM India time.
+  const legacyDate = String(value).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (legacyDate) {
+    return `${legacyDate[3]}-${legacyDate[2].padStart(2, "0")}-${legacyDate[1].padStart(2, "0")}T10:00`;
+  }
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}T${values.hour}:${values.minute}`;
+};
+
 const App = () => {
   const [token, setToken] = useState(null);
   const [adminUser, setAdminUser] = useState(null);
@@ -1021,8 +1044,13 @@ const App = () => {
 
       if (data.success) {
         // Keep saved website information available
-        // for the other dynamic section editors.
+        // for the other dynamic section editors and General Info form.
         setWebsiteData(data.data);
+        setDetailsForm({
+          title: data.data.title || "",
+          short_details: data.data.short_details || "",
+          date_time: toIndiaDateTimeInput(data.data.date_time),
+        });
       }
     } catch (err) {
       console.error(err);
@@ -1072,15 +1100,8 @@ const App = () => {
         // Refresh website data and other sections
         await fetchWebsiteData();
 
-        // Clear only the input fields
-        setDetailsForm({
-          title: "",
-          short_details: "",
-          date_time: "",
-        });
-
-        // Success popup
-        alert("General Information Updated Successfully!");
+        // Keep the saved values visible in the form after refreshing.
+        alert("Event date and team registration deadline updated successfully!");
       } else {
         alert("Error: " + (data.message || "Save failed"));
       }
@@ -1351,9 +1372,10 @@ const App = () => {
               </div>
               <div>
                 <label className="text-[#a9e93f]">
-                  Event Date (dd/mm/yyyy)
+                  Event Date & Time (India Standard Time)
                 </label>
                 <input
+                  type="datetime-local"
                   value={detailsForm.date_time}
                   onChange={(e) =>
                     setDetailsForm({
@@ -1362,7 +1384,11 @@ const App = () => {
                     })
                   }
                   className="w-full bg-[#1a1a1a] text-white p-3 border border-gray-600 mt-2"
+                  required
                 />
+                <p className="text-white/60 text-xs mt-2">
+                  This single date and time controls the homepage countdown and the team registration deadline. Team editing locks automatically when it is reached.
+                </p>
               </div>
               <button
                 onClick={handleDetailsUpdate}

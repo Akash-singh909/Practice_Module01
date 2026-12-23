@@ -4,6 +4,7 @@ const LeaderAuthModel = require('../models/leaderAuth.model');
 const { getClient } = require('../config/database');
 const sendEmail = require('../utils/sendEmail');
 const { buildMemberConfirmationEmail } = require('../utils/registrationEmails');
+const WebsiteDataModel = require('../models/websiteData.model');
 
 const STATUS_LABELS = {
   registered: 'Registered',
@@ -19,18 +20,27 @@ const EMAIL_LABELS = {
 
 const EDITABLE_MEMBER_KEYS = ['leader', ...TeamModel.MEMBER_KEYS];
 
-function getRegistrationEditState() {
-  const raw = String(process.env.TEAM_REGISTRATION_DEADLINE || '').trim();
-  // Require an explicit timezone so the deadline is interpreted consistently.
-  const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);
-  const timestamp = raw && hasTimezone ? Date.parse(raw) : NaN;
+async function getRegistrationEditState() {
+  const websiteData = await WebsiteDataModel.get();
+  const raw = websiteData?.registration_deadline;
+  const timestamp = raw ? Date.parse(raw) : NaN;
+
   if (!Number.isFinite(timestamp)) {
-    return { enabled: false, deadline: null, reason: 'Registration editing deadline has not been configured by the organisers.' };
+    return {
+      enabled: false,
+      deadline: null,
+      reason: 'The organisers have not configured the team registration editing deadline yet.',
+    };
   }
+
   const deadline = new Date(timestamp);
   return Date.now() < timestamp
     ? { enabled: true, deadline: deadline.toISOString(), reason: '' }
-    : { enabled: false, deadline: deadline.toISOString(), reason: 'The registration deadline has passed. Team information is locked.' };
+    : {
+        enabled: false,
+        deadline: deadline.toISOString(),
+        reason: 'The registration deadline has passed. Team information is locked.',
+      };
 }
 
 function cleanMemberInput(body) {
@@ -128,7 +138,7 @@ class TeamDashboardController {
             status_label: STATUS_LABELS[status] || status,
             registered_at: team.created_at || null,
             total_members: members.length,
-            registration_editing: getRegistrationEditState(),
+            registration_editing: await getRegistrationEditState(),
           },
           leader: {
             name: (team.leader && team.leader.name) || leader.name || '',
@@ -153,7 +163,7 @@ class TeamDashboardController {
         return res.status(403).json({ success: false, code: 'FORBIDDEN', message: 'You can only edit your own team.' });
       }
 
-      const editState = getRegistrationEditState();
+      const editState = await getRegistrationEditState();
       if (!editState.enabled) {
         return res.status(423).json({ success: false, code: 'REGISTRATION_LOCKED', message: editState.reason, deadline: editState.deadline });
       }

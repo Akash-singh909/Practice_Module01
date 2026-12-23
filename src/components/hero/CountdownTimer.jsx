@@ -61,31 +61,27 @@ const CountdownTimer = React.memo(() => {
       .then((res) => res.json())
       .then((data) => {
         if (data.success && data.data && data.data.date_time) {
-          let targetDate = data.data.date_time;
-          // Check if date is in dd/mm/yyyy format
+          const targetDate = data.data.date_time;
+          // Backward compatibility for older dd/mm/yyyy records.
           const ddmmyyyyRegex = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
-          const match = targetDate.match(ddmmyyyyRegex);
+          const match = String(targetDate).match(ddmmyyyyRegex);
 
           if (match) {
             const day = parseInt(match[1], 10);
-            const month = parseInt(match[2], 10) - 1; // Month is 0-indexed
+            const month = parseInt(match[2], 10) - 1;
             const year = parseInt(match[3], 10);
-            // Default to 10:00:00 AM as per previous hardcoded value or set to midnight
-            // Let's set it to 10:00:00 to assume start of event
-            const parsedDate = new Date(year, month, day, 10, 0, 0);
-            startTimer(parsedDate);
+            startTimer(new Date(year, month, day, 10, 0, 0));
           } else {
-            // Fallback for standard ISO or other string formats
+            // New records are ISO timestamps generated from the single IST
+            // Event Date & Time field in the Admin Panel.
             startTimer(targetDate);
           }
         } else {
-          // Fallback date
-          startTimer("February 28, 2026 10:00:00");
+          console.warn("Event date/time has not been configured in Admin Panel.");
         }
       })
       .catch((err) => {
-        console.error(err);
-        startTimer("February 28, 2026 10:00:00");
+        console.error("Unable to load homepage countdown date:", err);
       });
 
     return () => {

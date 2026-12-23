@@ -35,8 +35,8 @@ function formatEventDate(value) {
   if (Number.isNaN(date.getTime())) return null;
   return {
     iso: date.toISOString(),
-    date: date.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
-    time: date.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }),
+    date: date.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long", year: "numeric" }),
+    time: date.toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" }),
     isPast: date.getTime() < Date.now(),
   };
 }

@@ -41,6 +41,7 @@ class WebsiteDataModel {
       title: data.title || '',
       short_details: data.short_details || '',
       date_time: data.date_time || new Date(),
+      registration_deadline: data.registration_deadline || null,
       created_at: new Date(),
       updated_at: new Date()
     };
