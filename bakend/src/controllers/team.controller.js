@@ -1,4 +1,5 @@
 const TeamModel = require('../models/team.model');
+const { getClient } = require('../config/database');
 const LeaderAuthModel = require('../models/leaderAuth.model');
 const sendEmail = require('../utils/sendEmail');
 const {
@@ -287,52 +288,54 @@ class TeamController {
     }
   }
 
-  // Delete team and its associated team leader account
+  // Delete a team and its associated leader account atomically.
   static async delete(req, res) {
+    const { id } = req.body || {};
+
+    if (!id) {
+      return res.status(400).json({ success: false, message: 'Team ID is required' });
+    }
+
+    const session = getClient().startSession();
+    let result = null;
+
     try {
-      const { id } = req.body;
+      await session.withTransaction(async () => {
+        const team = await TeamModel.getById(id, session);
+        if (!team) {
+          const error = new Error('Team not found');
+          error.statusCode = 404;
+          throw error;
+        }
 
-      if (!id) {
-        return res.status(400).json({
-          success: false,
-          message: 'Team ID is required'
-        });
-      }
+        // Remove the linked leader by team_id, with a safe legacy-email fallback.
+        const deletedLeaders = await LeaderAuthModel.deleteByTeamId(
+          id,
+          session,
+          team.leader?.email
+        );
 
-      const team = await TeamModel.getById(id);
+        const deletedTeam = await TeamModel.delete(id, session);
+        if (!deletedTeam) {
+          throw new Error('Team deletion failed; no records were committed.');
+        }
 
-      if (!team) {
-        return res.status(404).json({
-          success: false,
-          message: 'Team not found'
-        });
-      }
-
-      // Delete associated leader account first
-      await LeaderAuthModel.deleteByTeamId(id);
-
-      // Delete team registration
-      const deleted = await TeamModel.delete(id);
-
-      if (!deleted) {
-        return res.status(500).json({
-          success: false,
-          message: 'Team deletion failed'
-        });
-      }
+        result = { deletedLeaders, deletedTeams: 1 };
+      });
 
       return res.status(200).json({
         success: true,
-        message: 'Team and associated leader account deleted successfully'
+        message: 'Team and associated leader account deleted successfully',
+        data: result
       });
-
     } catch (error) {
       console.error('Team deletion error:', error);
-
-      return res.status(500).json({
+      return res.status(error.statusCode || 500).json({
         success: false,
-        message: error.message
+        message: error.message || 'Team deletion failed'
       });
+    } finally {
+      await session.endSession();
     }
   }
 

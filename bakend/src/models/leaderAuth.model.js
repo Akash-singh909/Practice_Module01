@@ -47,9 +47,31 @@ class LeaderAuthModel {
     return result.matchedCount === 1;
   }
 
-  static async deleteByTeamId(teamId) {
+  // Delete only the leader account belonging to this team.
+  // The email fallback is deliberately limited to legacy documents whose team_id is absent/null.
+  static async deleteByTeamId(teamId, session, leaderEmail) {
     if (!ObjectId.isValid(teamId)) throw new Error('Invalid team ID');
-    return (await getDB().collection(this.collectionName).deleteMany({ team_id: new ObjectId(teamId) })).deletedCount;
+
+    const objectId = teamId instanceof ObjectId ? teamId : new ObjectId(teamId);
+    const clauses = [
+      { team_id: objectId },
+      { team_id: String(teamId) },
+    ];
+
+    const normalizedEmail = normalizeEmail(leaderEmail);
+    if (normalizedEmail) {
+      clauses.push(
+        { team_id: { $exists: false }, email: normalizedEmail },
+        { team_id: null, email: normalizedEmail }
+      );
+    }
+
+    const options = session ? { session } : {};
+    const result = await getDB().collection(this.collectionName).deleteMany(
+      { $or: clauses },
+      options
+    );
+    return result.deletedCount;
   }
   static async deleteAllLeaders() { return (await getDB().collection(this.collectionName).deleteMany({})).deletedCount; }
   static async isNonLeaderAccount(email) {

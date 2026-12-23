@@ -173,9 +173,13 @@ class TeamModel {
   }
 
   // Delete team by ID
-  static async delete(id) {
+  static async delete(id, session) {
+    if (!ObjectId.isValid(id)) throw new Error('Invalid team ID');
     const db = getDB();
-    const result = await db.collection(this.collectionName).deleteOne({ _id: new ObjectId(id) });
+    const result = await db.collection(this.collectionName).deleteOne(
+      { _id: new ObjectId(id) },
+      session ? { session } : {}
+    );
     return result.deletedCount > 0;
   }
 
