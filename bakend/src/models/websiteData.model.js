@@ -40,7 +40,7 @@ class WebsiteDataModel {
     const websiteData = {
       title: data.title || '',
       short_details: data.short_details || '',
-      date_time: data.date_time || new Date(),
+      date_time: data.date_time || null,
       registration_deadline: data.registration_deadline || null,
       created_at: new Date(),
       updated_at: new Date()

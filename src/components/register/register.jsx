@@ -139,9 +139,37 @@ const Register = () => {
 
   const [errors, setErrors] = useState({});
   const [captcha, setCaptcha] = useState({ q: "", a: 0 });
+  const [registrationStatus, setRegistrationStatus] = useState({
+    loading: true,
+    open: false,
+    message: "Checking registration availability...",
+  });
 
   useEffect(() => {
     generateCaptcha();
+    let cancelled = false;
+    fetch(`${API_BASE}/team/registration-status`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((result) => {
+        if (cancelled) return;
+        const status = result?.data;
+        setRegistrationStatus({
+          loading: false,
+          open: Boolean(result?.success && status?.open),
+          message: status?.message || "Team registration is currently unavailable.",
+        });
+      })
+      .catch((error) => {
+        console.error("Unable to check registration status:", error);
+        if (!cancelled) {
+          setRegistrationStatus({
+            loading: false,
+            open: false,
+            message: "We could not verify registration availability. Please try again later.",
+          });
+        }
+      });
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {
@@ -253,6 +281,10 @@ const Register = () => {
   };
 
   const handleSubmit = async () => {
+    if (!registrationStatus.open) {
+      setNotification({ message: registrationStatus.message || "Registration is closed.", type: "error" });
+      return;
+    }
     if (validateStep(3)) {
       try {
         const payload = {
@@ -400,6 +432,14 @@ const Register = () => {
         >
           {isSuccess ? (
             <SuccessView onHome={() => navigate("/")} />
+          ) : registrationStatus.loading ? (
+            <div className="text-center py-12 text-white font-['Outfit'] text-xl">Checking registration availability...</div>
+          ) : !registrationStatus.open ? (
+            <div className="text-center py-12">
+              <h2 className="text-3xl font-bold text-red-400 font-['Outfit'] mb-4">Registration Closed</h2>
+              <p className="text-white/80 font-['Outfit'] text-xl mb-8">{registrationStatus.message}</p>
+              <button type="button" onClick={() => navigate("/")} className="px-8 py-3 bg-[#5c6eea] text-white font-['Outfit'] border-2 border-white shadow-[4px_4px_0_white]">Back to Home</button>
+            </div>
           ) : (
             <>
               <AnimatePresence custom={direction} mode="wait">

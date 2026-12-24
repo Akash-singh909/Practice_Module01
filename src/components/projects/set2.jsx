@@ -92,7 +92,7 @@ const Set2 = ({ embedded = false }) => {
 
   useEffect(() => {
     if (!embedded) document.title = "Projects - Set 2";
-    fetch(`${API_BASE_URL}/problem-statements/2`)
+    fetch(`${API_BASE_URL}/problem-statements/2`, { cache: "no-store" })
       .then(res => res.json())
       .then(data => {
         if (data.success && data.data) {

@@ -6,6 +6,7 @@ const {
   buildLeaderCredentialsEmail,
   buildMemberConfirmationEmail,
 } = require('../utils/registrationEmails');
+const { getRegistrationStatus } = require('../utils/registrationDeadline');
 const {
   generateSystemPassword,
   isValidEmail,
@@ -83,9 +84,31 @@ class TeamController {
     }
   }
 
-  // Create new team (public registration)
+  // Public status endpoint used by the homepage and registration page.
+  static async registrationStatus(req, res) {
+    try {
+      res.set('Cache-Control', 'no-store');
+      const status = await getRegistrationStatus();
+      return res.status(200).json({ success: true, data: status });
+    } catch (error) {
+      return res.status(500).json({ success: false, message: 'Unable to check registration status.' });
+    }
+  }
+
+  // Create new team (public registration). The deadline is enforced server-side;
+  // frontend visibility is only a convenience and cannot bypass this check.
   static async create(req, res) {
     try {
+      const registrationStatus = await getRegistrationStatus();
+      if (!registrationStatus.open) {
+        return res.status(403).json({
+          success: false,
+          code: registrationStatus.configured ? 'REGISTRATION_CLOSED' : 'REGISTRATION_DEADLINE_NOT_CONFIGURED',
+          message: registrationStatus.message,
+          deadline: registrationStatus.deadline,
+        });
+      }
+
       const body = req.body || {};
       const teamName = cleanText(body.team_name, 100);
       const collegeName = cleanText(body.college_name, 150);

@@ -65,15 +65,20 @@ class ProblemStatementsModel {
     const db = getDB();
     const collectionName = collectionNum === 1 ? this.collectionName1 : this.collectionName2;
     
-    const updateField = `ps.${problemIndex}`;
-    const result = await db.collection(collectionName).updateOne(
-      {},
-      { 
-        $set: { 
-          [updateField]: problem,
-          updated_at: new Date()
-        }
-      }
+    const collection = db.collection(collectionName);
+    const doc = await collection.findOne({});
+    if (!doc || !Array.isArray(doc.ps) || problemIndex >= doc.ps.length) return false;
+
+    // The admin editor currently edits only title/details. Preserve richer
+    // fields (code, category, summary, problem, whatToBuild) already in MongoDB.
+    const existingProblem = doc.ps[problemIndex] || {};
+    const mergedProblem = { ...existingProblem, ...problem };
+    if (Object.prototype.hasOwnProperty.call(existingProblem, 'problem') && problem.details !== undefined) {
+      mergedProblem.problem = problem.details;
+    }
+    const result = await collection.updateOne(
+      { _id: doc._id },
+      { $set: { [`ps.${problemIndex}`]: mergedProblem, updated_at: new Date() } }
     );
 
     return result.modifiedCount > 0;

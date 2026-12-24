@@ -9,7 +9,8 @@
     "db:check": "node scripts/check-db.js",
     "db:setup": "node scripts/setup-db.js",
     "email:test": "node scripts/test-email.js",
-    "db:seed-content": "node scripts/seed-content.js"
+    "db:seed-content": "node scripts/seed-content.js",
+    "db:seed-problem-statements": "node scripts/seed-problem-statements.js"
   },
   "keywords": [],
   "author": "",

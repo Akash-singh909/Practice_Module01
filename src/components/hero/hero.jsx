@@ -21,6 +21,8 @@ const Sponsors = React.lazy(() => import("./sponsors"));
 const PixelSnow = React.lazy(() => import("../ui/PixelSnow"));
 
 const Hero = () => {
+  const [registrationOpen, setRegistrationOpen] = useState(false);
+  const [registrationStatusLoaded, setRegistrationStatusLoaded] = useState(false);
   const [websiteInfo, setWebsiteInfo] = useState({
     title: "CODEBUG Hackathon",
     short_details:
@@ -46,11 +48,29 @@ const Hero = () => {
       .catch((err) => console.error(err));
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${API_BASE_URL}/team/registration-status`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((result) => {
+        if (!cancelled) setRegistrationOpen(Boolean(result?.success && result?.data?.open));
+      })
+      .catch((error) => {
+        console.error("Unable to check registration status:", error);
+        if (!cancelled) setRegistrationOpen(false);
+      })
+      .finally(() => {
+        if (!cancelled) setRegistrationStatusLoaded(true);
+      });
+    return () => { cancelled = true; };
+  }, []);
+
   const navigate = useNavigate();
   const { scrollY } = useScroll();
   const y1 = useTransform(scrollY, [0, 500], [0, 200]);
 
   const handleRegisterClick = () => {
+    if (!registrationOpen || !registrationStatusLoaded) return;
     ReactGA.event({
       category: "Button",
       action: "click",
@@ -198,13 +218,18 @@ const Hero = () => {
               transition={{ delay: 0.5, type: "spring" }}
               className="register_now"
               onClick={handleRegisterClick}
+              role="button"
+              aria-disabled={!registrationOpen || !registrationStatusLoaded}
+              style={!registrationOpen || !registrationStatusLoaded ? { opacity: 0.65, cursor: "not-allowed", borderColor: "#777", boxShadow: "none" } : undefined}
             >
               <div>
-                <a>REGISTER NOW </a>
+                <a>{!registrationStatusLoaded ? "CHECKING REGISTRATION..." : registrationOpen ? "REGISTER NOW" : "REGISTRATION CLOSED"}</a>
               </div>
-              <div>
-                <KeyboardDoubleArrowRightSharpIcon style={{ fontSize: 35 }} />
-              </div>
+              {registrationOpen && registrationStatusLoaded && (
+                <div>
+                  <KeyboardDoubleArrowRightSharpIcon style={{ fontSize: 35 }} />
+                </div>
+              )}
             </motion.div>
 
             {/* Countdown Component */}
