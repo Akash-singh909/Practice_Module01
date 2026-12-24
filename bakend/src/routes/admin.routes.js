@@ -3,7 +3,9 @@ const router = express.Router();
 const AdminController = require('../controllers/admin.controller');
 const AdminModel = require('../models/admin.model');
 const authMiddleware = require('../middleware/auth');
-const { adminAuthRateLimiter } = require('../middleware/rateLimiters');
+const { adminAuthRateLimiter, supportOtpRateLimiter } = require('../middleware/rateLimiters');
+const SupportAgentAuthController = require('../controllers/supportAgentAuth.controller');
+const { supportAuthMiddleware } = require('../middleware/auth');
 
 // Bootstrap is open only until the first full-access admin has been created.
 const signupGuard = async (req, res, next) => {
@@ -16,6 +18,9 @@ const signupGuard = async (req, res, next) => {
 };
 
 router.post('/login', adminAuthRateLimiter, (req, res) => AdminController.login(req, res));
+router.post('/support-auth/request-reset', supportOtpRateLimiter, SupportAgentAuthController.requestReset);
+router.post('/support-auth/reset-password', supportOtpRateLimiter, SupportAgentAuthController.resetPassword);
+router.post('/support-auth/change-password', supportAuthMiddleware, SupportAgentAuthController.changePassword);
 router.post('/signup', adminAuthRateLimiter, signupGuard, (req, res) => AdminController.signup(req, res));
 router.post('/profile', authMiddleware, (req, res) => AdminController.getProfile(req, res));
 router.post('/get-all', authMiddleware, (req, res) => AdminController.getAll(req, res));

@@ -631,15 +631,20 @@ const SupportWorkspace = ({ token, adminUser }) => {
   const [priority, setPriority] = useState("normal");
   const [status, setStatus] = useState("open");
   const [assigneeId, setAssigneeId] = useState("");
+  const [agents, setAgents] = useState([]);
+  const [agentForm, setAgentForm] = useState({ name: "", email: "", password: "", role: "support_agent" });
+  const [agentNotice, setAgentNotice] = useState("");
+  const [passwordForm, setPasswordForm] = useState({ currentPassword: "", newPassword: "" });
+  const [passwordNotice, setPasswordNotice] = useState("");
 
   const role = adminUser?.role || "admin";
-  const canAssign = role === "admin" || role === "support_manager";
+  const canAssign = role === "admin";
 
   const loadTickets = async () => {
     setLoadingTickets(true);
     setError("");
     try {
-      const query = filter === "all" ? "" : `?status=${encodeURIComponent(filter)}`;
+      const query = filter === "all" ? "" : filter === "available" ? "?availability=available" : `?status=${encodeURIComponent(filter)}`;
       const response = await fetch(`${API_BASE}/support-tickets/staff${query}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -752,6 +757,99 @@ const SupportWorkspace = ({ token, adminUser }) => {
     }
   };
 
+  const loadAgents = async () => {
+    try {
+      const response = await fetch(`${API_BASE}/admin/support-users`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const result = await response.json();
+      if (response.ok && result.success) setAgents(result.data || []);
+    } catch (err) {
+      setError(err.message || "Unable to load support agents.");
+    }
+  };
+
+  useEffect(() => {
+    if (role === "admin" || role === "support_manager") loadAgents();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, role]);
+
+  const createAgent = async (event) => {
+    event.preventDefault();
+    setError("");
+    setAgentNotice("");
+    try {
+      const response = await fetch(`${API_BASE}/admin/support-users/create`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(agentForm),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Could not create support account.");
+      setAgentNotice("Support account created. Share the login URL and temporary password securely with the agent.");
+      setAgentForm({ name: "", email: "", password: "", role: "support_agent" });
+      await loadAgents();
+    } catch (err) {
+      setError(err.message || "Could not create support account.");
+    }
+  };
+
+  const updateAgentStatus = async (agent, status) => {
+    try {
+      const response = await fetch(`${API_BASE}/admin/support-users/${agent._id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ status }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Could not update agent.");
+      await loadAgents();
+    } catch (err) {
+      setError(err.message || "Could not update agent.");
+    }
+  };
+
+  const changeAgentPassword = async (event) => {
+    event.preventDefault();
+    setError("");
+    setPasswordNotice("");
+    try {
+      const response = await fetch(`${API_BASE}/admin/support-auth/change-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(passwordForm),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Password update failed.");
+      setPasswordNotice("Password updated. Sign out and sign in again using your new password.");
+      setPasswordForm({ currentPassword: "", newPassword: "" });
+    } catch (err) {
+      setError(err.message || "Password update failed.");
+    }
+  };
+
+  const claimTicket = async () => {
+    if (!selectedTicket) return;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch(`${API_BASE}/support-tickets/staff/${selectedTicket._id}/claim`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Could not claim ticket.");
+      setSelectedTicket(result.data);
+      setStatus(result.data.status || "in_progress");
+      await loadTickets();
+    } catch (err) {
+      setError(err.message || "Could not claim ticket.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const pretty = (value) => String(value || "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   const dateText = (value) => value ? new Date(value).toLocaleString() : "—";
 
@@ -771,7 +869,7 @@ const SupportWorkspace = ({ token, adminUser }) => {
       {error && <div className="mb-5 p-3 border border-red-500 text-red-300 bg-red-950/30">{error}</div>}
 
       <div className="flex flex-wrap gap-2 mb-5">
-        {["all", "open", "in_progress", "awaiting_response", "resolved", "closed"].map((item) => (
+        {(role === "support_agent" ? ["all", "available", "open", "in_progress", "awaiting_response", "resolved", "closed"] : ["all", "open", "in_progress", "awaiting_response", "resolved", "closed"]).map((item) => (
           <button key={item} onClick={() => setFilter(item)} className={`px-3 py-2 border text-sm ${filter === item ? "bg-[#a9e93f] text-black border-[#a9e93f]" : "border-gray-700 text-gray-300 hover:border-[#a9e93f]"}`}>
             {pretty(item)}
           </button>
@@ -792,10 +890,11 @@ const SupportWorkspace = ({ token, adminUser }) => {
                 <span className="text-xs text-gray-400">{pretty(ticket.status)}</span>
               </div>
               <h3 className="text-white font-semibold">{ticket.subject}</h3>
-              <p className="text-gray-400 text-sm mt-2">{ticket.team_name || ticket.leader_name || ticket.leader_email || "Team leader"}</p>
-              <div className="flex justify-between gap-2 mt-3 text-xs text-gray-500">
+              <p className="text-gray-400 text-sm mt-2">{ticket.team_name || "Team"} · {ticket.creator_name || ticket.leader_name || ticket.creator_email || ticket.leader_email || "Team member"}</p>
+              <div className="flex flex-wrap justify-between gap-2 mt-3 text-xs text-gray-500">
                 <span>{pretty(ticket.priority)} priority</span><span>{dateText(ticket.updated_at)}</span>
               </div>
+              <p className="mt-2 text-xs text-[#ce4df0]">Assigned: {ticket.assigned_name || "Available for agents"}</p>
             </button>
           ))}
         </div>
@@ -812,14 +911,15 @@ const SupportWorkspace = ({ token, adminUser }) => {
                   <div>
                     <p className="text-[#a9e93f] text-xs">{selectedTicket.ticket_number}</p>
                     <h3 className="text-xl md:text-2xl text-white mt-2">{selectedTicket.subject}</h3>
-                    <p className="text-gray-400 text-sm mt-2">{selectedTicket.team_name} · {selectedTicket.leader_name} · {selectedTicket.leader_email}</p>
+                    <p className="text-gray-400 text-sm mt-2">{selectedTicket.team_name} · Raised by {selectedTicket.creator_name || selectedTicket.leader_name} ({selectedTicket.creator_email || selectedTicket.leader_email})</p>
                   </div>
                   <span className="h-fit px-3 py-1 border border-[#5c6eea] text-[#a9e93f] text-xs">{pretty(selectedTicket.category)}</span>
                 </div>
                 <p className="text-gray-300 whitespace-pre-wrap mt-4">{selectedTicket.description}</p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+              {role === "support_agent" && !selectedTicket.assigned_to && <div className="mb-5 rounded border border-[#a9e93f]/40 bg-[#a9e93f]/10 p-4"><p className="text-white mb-3">This ticket is available. Claim it to view the private conversation and start resolving it.</p><button onClick={claimTicket} disabled={busy} className="px-4 py-2 bg-[#a9e93f] text-black font-semibold disabled:opacity-50">{busy ? "CLAIMING..." : "CLAIM THIS TICKET"}</button></div>}
+              {(role !== "support_agent" || selectedTicket.assigned_to === String(adminUser?._id || adminUser?.id || "")) && <><div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
                 <label className="text-gray-400 text-xs">STATUS
                   <select value={status} onChange={(e) => setStatus(e.target.value)} className="block w-full mt-2 bg-[#151515] border border-gray-700 text-white p-2">
                     {["open", "in_progress", "awaiting_response", "resolved", "closed"].map((v) => <option key={v} value={v}>{pretty(v)}</option>)}
@@ -830,16 +930,19 @@ const SupportWorkspace = ({ token, adminUser }) => {
                     {["low", "normal", "high", "urgent"].map((v) => <option key={v} value={v}>{pretty(v)}</option>)}
                   </select>
                 </label>
-                {canAssign && <label className="text-gray-400 text-xs">ASSIGNEE ID
-                  <input value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)} placeholder="Paste support user ID" className="block w-full mt-2 bg-[#151515] border border-gray-700 text-white p-2" />
+                {canAssign && <label className="text-gray-400 text-xs">ASSIGNED SUPPORT AGENT
+                  <select value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)} className="block w-full mt-2 bg-[#151515] border border-gray-700 text-white p-2">
+                    <option value="">Unassigned / Return to queue</option>
+                    {agents.filter((agent) => agent.status !== "inactive").map((agent) => <option key={agent._id} value={agent._id}>{agent.name || agent.email} · {agent.email}</option>)}
+                  </select>
                 </label>}
-              </div>
-              <div className="flex flex-wrap gap-2 mb-5">
+              </div></>}
+              {(role !== "support_agent" || selectedTicket.assigned_to === String(adminUser?._id || adminUser?.id || "")) && <div className="flex flex-wrap gap-2 mb-5">
                 <button onClick={saveTicket} disabled={busy} className="px-4 py-2 bg-[#5c6eea] text-white hover:bg-[#4a5bc4] disabled:opacity-50">Save ticket changes</button>
                 <button onClick={addInternalNote} disabled={busy} className="px-4 py-2 border border-[#ce4df0] text-[#ce4df0] hover:bg-[#ce4df0] hover:text-black disabled:opacity-50">Add internal note</button>
-              </div>
+              </div>}
 
-              <h4 className="text-[#a9e93f] font-semibold mb-3">Conversation & internal notes</h4>
+              {(role !== "support_agent" || selectedTicket.assigned_to === String(adminUser?._id || adminUser?.id || "")) && <><h4 className="text-[#a9e93f] font-semibold mb-3">Conversation & internal notes</h4>
               <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1 mb-5">
                 {(selectedTicket.messages || []).map((message, index) => (
                   <div key={`${message.created_at || index}-${index}`} className={`p-3 border ${message.internal ? "border-[#ce4df0] bg-[#ce4df0]/10" : "border-gray-800 bg-[#151515]"}`}>
@@ -858,11 +961,46 @@ const SupportWorkspace = ({ token, adminUser }) => {
                   <span className="text-xs text-gray-500">{reply.length}/5000</span>
                   <button type="submit" disabled={busy || !reply.trim()} className="px-5 py-2 bg-[#a9e93f] text-black font-semibold disabled:opacity-50">{busy ? "PLEASE WAIT..." : "SEND REPLY"}</button>
                 </div>
-              </form>
+              </form></>}
             </div>
           )}
         </div>
       </div>
+
+      {role === "admin" && (
+        <section className="mt-10 border border-[#ce4df0]/50 bg-[#0b0b1e] p-5">
+          <h3 className="text-xl text-white font-['Press_Start_2P'] mb-5">Support Agents</h3>
+          {agentNotice && <p className="mb-4 border border-[#a9e93f]/40 p-3 text-[#a9e93f]">{agentNotice}</p>}
+          <form onSubmit={createAgent} className="grid gap-3 md:grid-cols-4 mb-6">
+            <input required value={agentForm.name} onChange={(e) => setAgentForm({ ...agentForm, name: e.target.value })} placeholder="Agent name" className="bg-black border border-gray-700 p-3 text-white" />
+            <input required type="email" value={agentForm.email} onChange={(e) => setAgentForm({ ...agentForm, email: e.target.value })} placeholder="Agent email" className="bg-black border border-gray-700 p-3 text-white" />
+            <input required minLength={8} type="password" value={agentForm.password} onChange={(e) => setAgentForm({ ...agentForm, password: e.target.value })} placeholder="Temporary password (8+)" className="bg-black border border-gray-700 p-3 text-white" />
+            <button className="bg-[#ce4df0] text-white font-semibold p-3">ADD SUPPORT AGENT</button>
+          </form>
+          <p className="text-xs text-gray-500 mb-4">Agents sign in at <code>/support-login</code>. Give credentials to the agent privately; never share them in a public group.</p>
+          <div className="space-y-2">
+            {agents.map((agent) => (
+              <div key={agent._id} className="flex flex-wrap items-center justify-between gap-3 border border-gray-800 p-3">
+                <div><p className="text-white font-semibold">{agent.name || agent.email}</p><p className="text-xs text-gray-400">{agent.email} · {agent.role} · {tickets.filter((ticket) => ticket.assigned_to === agent._id).length} ticket(s) in current view</p></div>
+                <div className="flex items-center gap-3"><span className={`text-xs ${agent.status === "inactive" ? "text-red-300" : "text-[#a9e93f]"}`}>{agent.status || "active"}</span><button onClick={() => updateAgentStatus(agent, agent.status === "inactive" ? "active" : "inactive")} className="border border-gray-600 px-3 py-2 text-xs text-white">{agent.status === "inactive" ? "ACTIVATE" : "DEACTIVATE"}</button></div>
+              </div>
+            ))}
+            {agents.length === 0 && <p className="text-gray-500 text-sm">No support accounts created yet.</p>}
+          </div>
+        </section>
+      )}
+
+      {role === "support_agent" && (
+        <section className="mt-8 max-w-2xl border border-gray-800 bg-[#0b0b1e] p-5">
+          <h3 className="text-white text-lg font-semibold mb-4">Account Security · Change Password</h3>
+          {passwordNotice && <p className="text-[#a9e93f] text-sm mb-3">{passwordNotice}</p>}
+          <form onSubmit={changeAgentPassword} className="grid gap-3 sm:grid-cols-2">
+            <input type="password" required value={passwordForm.currentPassword} onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })} placeholder="Current password" className="bg-black border border-gray-700 p-3 text-white" />
+            <input type="password" required minLength={8} value={passwordForm.newPassword} onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })} placeholder="New password (8+ characters)" className="bg-black border border-gray-700 p-3 text-white" />
+            <button className="sm:col-span-2 bg-[#5c6eea] p-3 text-white font-semibold">UPDATE PASSWORD</button>
+          </form>
+        </section>
+      )}
     </section>
   );
 };
@@ -872,6 +1010,13 @@ const Login = ({ onLogin }) => {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [resetMode, setResetMode] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetCode, setResetCode] = useState("");
+  const [resetPassword, setResetPassword] = useState("");
+  const [resetNotice, setResetNotice] = useState("");
+  const isSupportLogin = window.location.pathname === "/support-login";
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -886,7 +1031,16 @@ const Login = ({ onLogin }) => {
       });
       const data = await res.json();
       if (data.success) {
-        onLogin(data.data.token, data.data.admin);
+        const user = data.data.admin;
+        if (isSupportLogin && user.role !== "support_agent") {
+          setError("This login page is reserved for support agents.");
+          return;
+        }
+        if (!isSupportLogin && user.role !== "admin") {
+          setError("Support agents must use the separate Support Agent Login page.");
+          return;
+        }
+        onLogin(data.data.token, user);
       } else {
         setError(data.message || "Login failed");
       }
@@ -897,17 +1051,74 @@ const Login = ({ onLogin }) => {
     }
   };
 
+  const requestPasswordReset = async (event) => {
+    event.preventDefault();
+    setError("");
+    setResetNotice("");
+    try {
+      const response = await fetch(`${API_BASE}/admin/support-auth/request-reset`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: resetEmail.trim() }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Could not request reset.");
+      setResetNotice(result.message);
+    } catch (err) {
+      setError(err.message || "Could not request password reset.");
+    }
+  };
+
+  const completePasswordReset = async (event) => {
+    event.preventDefault();
+    setError("");
+    setResetNotice("");
+    try {
+      const response = await fetch(`${API_BASE}/admin/support-auth/reset-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: resetEmail.trim(), code: resetCode.trim(), password: resetPassword }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Password reset failed.");
+      setResetNotice("Password reset successfully. Return to login.");
+      setResetMode(false);
+      setPassword("");
+      setResetCode("");
+      setResetPassword("");
+    } catch (err) {
+      setError(err.message || "Password reset failed.");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#030402] flex items-center justify-center p-4 font-['VT323']">
       <div className="w-full max-w-md bg-[#0b0b1e] border-2 border-[#ce4df0] p-8 shadow-[8px_8px_0_#ce4df0]">
         <h2 className="text-3xl text-center text-white mb-8 font-['Press_Start_2P'] text-[#ce4df0]">
-          Admin Login
+          {isSupportLogin ? "Support Agent Login" : "Admin Login"}
         </h2>
         {error && (
           <div className="bg-red-500/10 border border-red-500 text-red-500 p-3 mb-4 text-center">
             {error}
           </div>
         )}
+        {resetNotice && <div className="mb-4 border border-[#a9e93f]/40 p-3 text-[#a9e93f] text-sm">{resetNotice}</div>}
+        {resetMode ? (
+          <div className="space-y-5">
+            <form onSubmit={requestPasswordReset} className="space-y-3">
+              <label className="block text-[#a9e93f] text-xs">Support agent email
+                <input type="email" required value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} className="mt-2 w-full bg-[#1a1a1a] text-white p-3 border border-[#5c6eea]" />
+              </label>
+              <button className="w-full py-3 bg-[#5c6eea] text-white">SEND RESET CODE</button>
+            </form>
+            <form onSubmit={completePasswordReset} className="space-y-3">
+              <input required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={resetCode} onChange={(e) => setResetCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit email code" className="w-full bg-[#1a1a1a] text-white p-3 border border-[#5c6eea]" />
+              <input required minLength={8} type="password" value={resetPassword} onChange={(e) => setResetPassword(e.target.value)} placeholder="New password (8+ characters)" className="w-full bg-[#1a1a1a] text-white p-3 border border-[#5c6eea]" />
+              <button className="w-full py-3 bg-[#a9e93f] text-black font-bold">RESET PASSWORD</button>
+            </form>
+            <button type="button" onClick={() => { setResetMode(false); setError(""); }} className="w-full text-sm text-gray-400 hover:text-white">Back to login</button>
+          </div>
+        ) : (
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
             <label className="block text-[#a9e93f] mb-2 font-['Press_Start_2P'] text-xs">
@@ -926,14 +1137,20 @@ const Login = ({ onLogin }) => {
             <label className="block text-[#a9e93f] mb-2 font-['Press_Start_2P'] text-xs">
               Password
             </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full bg-[#1a1a1a] text-white p-4 border border-[#5c6eea] focus:border-[#a9e93f] outline-none"
-              placeholder="password"
-              required
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full bg-[#1a1a1a] text-white p-4 pr-14 border border-[#5c6eea] focus:border-[#a9e93f] outline-none"
+                placeholder="password"
+                autoComplete="current-password"
+                required
+              />
+              <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 px-2 py-1 text-[#a9e93f] hover:text-white">
+                {showPassword ? "HIDE" : "SHOW"}
+              </button>
+            </div>
           </div>
           <button
             type="submit"
@@ -942,7 +1159,10 @@ const Login = ({ onLogin }) => {
           >
             {loading ? "AUTHENTICATING..." : "LOGIN >"}
           </button>
+          {isSupportLogin && <button type="button" onClick={() => { setResetMode(true); setResetEmail(email); setError(""); }} className="w-full text-sm text-gray-400 hover:text-[#a9e93f]">Forgot password?</button>}
+          <a href={isSupportLogin ? "/" : "/support-login"} className="block text-center text-sm text-gray-400 hover:text-[#a9e93f]">{isSupportLogin ? "Admin login" : "Support agent login"}</a>
         </form>
+        )}
       </div>
     </div>
   );
@@ -989,14 +1209,22 @@ const App = () => {
   useEffect(() => {
     const storedToken = localStorage.getItem("adminToken");
     const storedUser = localStorage.getItem("adminUser");
-    if (storedToken) {
-      setToken(storedToken);
-      if (storedUser) {
-        try {
-          setAdminUser(JSON.parse(storedUser));
-        } catch {
+    if (storedToken && storedUser) {
+      try {
+        const user = JSON.parse(storedUser);
+        const supportPath = window.location.pathname === "/support-login";
+        const roleMatchesPath = supportPath ? user.role === "support_agent" : user.role === "admin";
+        if (roleMatchesPath) {
+          setToken(storedToken);
+          setAdminUser(user);
+          setActiveTab(user.role === "admin" ? "teams" : "support");
+        } else {
+          localStorage.removeItem("adminToken");
           localStorage.removeItem("adminUser");
         }
+      } catch {
+        localStorage.removeItem("adminToken");
+        localStorage.removeItem("adminUser");
       }
     }
   }, []);
@@ -1004,6 +1232,7 @@ const App = () => {
   const handleLogin = (newToken, user) => {
     setToken(newToken);
     setAdminUser(user);
+    setActiveTab(user?.role === "admin" ? "teams" : "support");
     localStorage.setItem("adminToken", newToken);
     localStorage.setItem("adminUser", JSON.stringify(user));
   };
@@ -1142,6 +1371,18 @@ const App = () => {
 
   if (!token) {
     return <Login onLogin={handleLogin} />;
+  }
+
+  if (adminUser?.role !== "admin") {
+    return (
+      <div className="min-h-screen bg-[#030402] p-4 md:p-8 mt-20 font-['VT323']">
+        <div className="flex justify-between items-center mb-8 gap-4">
+          <h1 className="text-2xl md:text-3xl font-bold text-white font-['Press_Start_2P'] text-[#ce4df0]">Support Workspace</h1>
+          <button onClick={handleLogout} className="px-4 py-2 border border-red-500 text-red-400">LOGOUT</button>
+        </div>
+        <SupportWorkspace token={token} adminUser={adminUser} />
+      </div>
+    );
   }
 
   return (

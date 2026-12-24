@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const AdminModel = require('../models/admin.model');
 
 // Existing website/admin APIs remain restricted to the full-access admin role.
 const authMiddleware = (req, res, next) => {
@@ -22,7 +23,7 @@ const authMiddleware = (req, res, next) => {
 };
 
 // Shared authentication for support endpoints. Permissions are still checked per route.
-const supportAuthMiddleware = (req, res, next) => {
+const supportAuthMiddleware = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -33,7 +34,20 @@ const supportAuthMiddleware = (req, res, next) => {
     if (!decoded || !allowedRoles.includes(decoded.role)) {
       return res.status(403).json({ success: false, message: 'Support access required.' });
     }
-    req.admin = decoded;
+    // Re-check the database so a deactivated agent or changed role loses access immediately.
+    const account = await AdminModel.getById(decoded.id);
+    if (!account || account.status === 'inactive' || account.role !== decoded.role) {
+      return res.status(403).json({ success: false, message: 'This support account is inactive or its permissions have changed.' });
+    }
+    if (account.password_changed_at && decoded.iat < Math.floor(new Date(account.password_changed_at).getTime() / 1000)) {
+      return res.status(401).json({ success: false, message: 'Password changed. Please sign in again.' });
+    }
+    req.admin = {
+      id: account._id.toString(),
+      email: account.email,
+      name: account.name || '',
+      role: account.role,
+    };
     return next();
   } catch (error) {
     if (error.name === 'TokenExpiredError') return res.status(401).json({ success: false, message: 'Token expired. Please login again.' });

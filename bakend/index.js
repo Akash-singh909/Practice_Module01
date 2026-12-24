@@ -8,6 +8,8 @@ const { connectDB } = require('./src/config/database');
 const apiRoutes = require('./src/routes/index');
 const errorHandler = require('./src/middleware/errorHandler');
 const LeaderAuthModel = require('./src/models/leaderAuth.model');
+const SupportTicketModel = require('./src/models/supportTicket.model');
+const { getDB } = require('./src/config/database');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -71,6 +73,10 @@ const startServer = async () => {
 
     // Ensure auth indexes (unique leader email & TTL on revoked_tokens)
     await LeaderAuthModel.ensureIndexes();
+    await SupportTicketModel.ensureIndexes();
+    await getDB().collection('support_member_otps').createIndex({ expires_at: 1 }, { expireAfterSeconds: 0 });
+    await getDB().collection('support_agent_password_otps').createIndex({ expires_at: 1 }, { expireAfterSeconds: 0 });
+    await getDB().collection('support_member_otps').createIndex({ email: 1 }, { unique: true });
     
     // Start listening
     app.listen(PORT, (err) => {

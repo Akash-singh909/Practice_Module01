@@ -38,6 +38,14 @@ const registrationRateLimiter = rateLimit({
  * Brute-force protection for admin login/signup.
  * Default: 10 failed attempts per IP per 15 minutes.
  */
+const supportOtpRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 8,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: limitHandler('Too many support verification attempts. Please try again in 15 minutes.'),
+});
+
 const adminAuthRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
@@ -50,4 +58,5 @@ const adminAuthRateLimiter = rateLimit({
 module.exports = {
   registrationRateLimiter,
   adminAuthRateLimiter,
+  supportOtpRateLimiter,
 };
