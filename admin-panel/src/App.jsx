@@ -643,6 +643,8 @@ const SupportWorkspace = ({ token, adminUser }) => {
     currentPassword: "",
     newPassword: "",
   });
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
   const [passwordNotice, setPasswordNotice] = useState("");
 
   const role = adminUser?.role || "admin";
@@ -1356,41 +1358,70 @@ const SupportWorkspace = ({ token, adminUser }) => {
           <h3 className="text-white text-lg font-semibold mb-4">
             Account Security · Change Password
           </h3>
+
           {passwordNotice && (
             <p className="text-[#a9e93f] text-sm mb-3">{passwordNotice}</p>
           )}
+
           <form
             onSubmit={changeAgentPassword}
             className="grid gap-3 sm:grid-cols-2"
           >
-            <input
-              type="password"
-              required
-              value={passwordForm.currentPassword}
-              onChange={(e) =>
-                setPasswordForm({
-                  ...passwordForm,
-                  currentPassword: e.target.value,
-                })
-              }
-              placeholder="Current password"
-              className="bg-black border border-gray-700 p-3 text-white"
-            />
-            <input
-              type="password"
-              required
-              minLength={8}
-              value={passwordForm.newPassword}
-              onChange={(e) =>
-                setPasswordForm({
-                  ...passwordForm,
-                  newPassword: e.target.value,
-                })
-              }
-              placeholder="New password (8+ characters)"
-              className="bg-black border border-gray-700 p-3 text-white"
-            />
-            <button className="sm:col-span-2 bg-[#5c6eea] p-3 text-white font-semibold">
+            {/* Current Password */}
+            <div className="relative">
+              <input
+                type={showCurrentPassword ? "text" : "password"}
+                required
+                value={passwordForm.currentPassword}
+                onChange={(e) =>
+                  setPasswordForm({
+                    ...passwordForm,
+                    currentPassword: e.target.value,
+                  })
+                }
+                placeholder="Current password"
+                className="w-full bg-black border border-gray-700 p-3 pr-16 text-white"
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowCurrentPassword((prev) => !prev)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a9e93f] text-xs font-semibold"
+              >
+                {showCurrentPassword ? "HIDE" : "SHOW"}
+              </button>
+            </div>
+
+            {/* New Password */}
+            <div className="relative">
+              <input
+                type={showNewPassword ? "text" : "password"}
+                required
+                minLength={8}
+                value={passwordForm.newPassword}
+                onChange={(e) =>
+                  setPasswordForm({
+                    ...passwordForm,
+                    newPassword: e.target.value,
+                  })
+                }
+                placeholder="New password (8+ characters)"
+                className="w-full bg-black border border-gray-700 p-3 pr-16 text-white"
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowNewPassword((prev) => !prev)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a9e93f] text-xs font-semibold"
+              >
+                {showNewPassword ? "HIDE" : "SHOW"}
+              </button>
+            </div>
+
+            <button
+              type="submit"
+              className="sm:col-span-2 bg-[#5c6eea] p-3 text-white font-semibold"
+            >
               UPDATE PASSWORD
             </button>
           </form>
