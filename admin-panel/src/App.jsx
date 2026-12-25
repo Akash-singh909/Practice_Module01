@@ -619,7 +619,6 @@ const ProblemStatementEditor = ({ token }) => {
   );
 };
 
-
 const SupportWorkspace = ({ token, adminUser }) => {
   const [tickets, setTickets] = useState([]);
   const [selectedTicket, setSelectedTicket] = useState(null);
@@ -632,9 +631,18 @@ const SupportWorkspace = ({ token, adminUser }) => {
   const [status, setStatus] = useState("open");
   const [assigneeId, setAssigneeId] = useState("");
   const [agents, setAgents] = useState([]);
-  const [agentForm, setAgentForm] = useState({ name: "", email: "", password: "", role: "support_agent" });
+  const [showAgentPassword, setShowAgentPassword] = useState(false);
+  const [agentForm, setAgentForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    role: "support_agent",
+  });
   const [agentNotice, setAgentNotice] = useState("");
-  const [passwordForm, setPasswordForm] = useState({ currentPassword: "", newPassword: "" });
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: "",
+    newPassword: "",
+  });
   const [passwordNotice, setPasswordNotice] = useState("");
 
   const role = adminUser?.role || "admin";
@@ -644,17 +652,27 @@ const SupportWorkspace = ({ token, adminUser }) => {
     setLoadingTickets(true);
     setError("");
     try {
-      const query = filter === "all" ? "" : filter === "available" ? "?availability=available" : `?status=${encodeURIComponent(filter)}`;
-      const response = await fetch(`${API_BASE}/support-tickets/staff${query}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const query =
+        filter === "all"
+          ? ""
+          : filter === "available"
+            ? "?availability=available"
+            : `?status=${encodeURIComponent(filter)}`;
+      const response = await fetch(
+        `${API_BASE}/support-tickets/staff${query}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
       const result = await response.json();
       if (!response.ok || !result.success) {
         throw new Error(result.message || "Unable to load support tickets.");
       }
       setTickets(result.data || []);
       if (selectedTicket) {
-        const refreshed = (result.data || []).find((item) => item._id === selectedTicket._id);
+        const refreshed = (result.data || []).find(
+          (item) => item._id === selectedTicket._id,
+        );
         if (refreshed) setSelectedTicket(refreshed);
       }
     } catch (err) {
@@ -674,11 +692,15 @@ const SupportWorkspace = ({ token, adminUser }) => {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch(`${API_BASE}/support-tickets/staff/${ticketId}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const response = await fetch(
+        `${API_BASE}/support-tickets/staff/${ticketId}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
       const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.message || "Unable to open ticket.");
+      if (!response.ok || !result.success)
+        throw new Error(result.message || "Unable to open ticket.");
       setSelectedTicket(result.data);
       setStatus(result.data.status || "open");
       setPriority(result.data.priority || "normal");
@@ -696,13 +718,20 @@ const SupportWorkspace = ({ token, adminUser }) => {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch(`${API_BASE}/support-tickets/staff/${selectedTicket._id}/replies`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ message: reply.trim() }),
-      });
+      const response = await fetch(
+        `${API_BASE}/support-tickets/staff/${selectedTicket._id}/replies`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ message: reply.trim() }),
+        },
+      );
       const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.message || "Reply could not be sent.");
+      if (!response.ok || !result.success)
+        throw new Error(result.message || "Reply could not be sent.");
       setSelectedTicket(result.data);
       setReply("");
       await loadTickets();
@@ -720,13 +749,20 @@ const SupportWorkspace = ({ token, adminUser }) => {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch(`${API_BASE}/support-tickets/staff/${selectedTicket._id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify(payload),
-      });
+      const response = await fetch(
+        `${API_BASE}/support-tickets/staff/${selectedTicket._id}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(payload),
+        },
+      );
       const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.message || "Ticket update failed.");
+      if (!response.ok || !result.success)
+        throw new Error(result.message || "Ticket update failed.");
       setSelectedTicket(result.data);
       await loadTickets();
     } catch (err) {
@@ -737,18 +773,27 @@ const SupportWorkspace = ({ token, adminUser }) => {
   };
 
   const addInternalNote = async () => {
-    const message = window.prompt("Enter an internal note (only support staff can see it):");
+    const message = window.prompt(
+      "Enter an internal note (only support staff can see it):",
+    );
     if (!message?.trim() || !selectedTicket) return;
     setBusy(true);
     setError("");
     try {
-      const response = await fetch(`${API_BASE}/support-tickets/staff/${selectedTicket._id}/notes`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ message: message.trim() }),
-      });
+      const response = await fetch(
+        `${API_BASE}/support-tickets/staff/${selectedTicket._id}/notes`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ message: message.trim() }),
+        },
+      );
       const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.message || "Internal note could not be saved.");
+      if (!response.ok || !result.success)
+        throw new Error(result.message || "Internal note could not be saved.");
       await openTicket(selectedTicket._id);
     } catch (err) {
       setError(err.message || "Internal note could not be saved.");
@@ -779,16 +824,28 @@ const SupportWorkspace = ({ token, adminUser }) => {
     event.preventDefault();
     setError("");
     setAgentNotice("");
+    setShowAgentPassword(false);
     try {
       const response = await fetch(`${API_BASE}/admin/support-users/create`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify(agentForm),
       });
       const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.message || "Could not create support account.");
-      setAgentNotice("Support account created. Share the login URL and temporary password securely with the agent.");
-      setAgentForm({ name: "", email: "", password: "", role: "support_agent" });
+      if (!response.ok || !result.success)
+        throw new Error(result.message || "Could not create support account.");
+      setAgentNotice(
+        "Support account created. Share the login URL and temporary password securely with the agent.",
+      );
+      setAgentForm({
+        name: "",
+        email: "",
+        password: "",
+        role: "support_agent",
+      });
       await loadAgents();
     } catch (err) {
       setError(err.message || "Could not create support account.");
@@ -797,13 +854,20 @@ const SupportWorkspace = ({ token, adminUser }) => {
 
   const updateAgentStatus = async (agent, status) => {
     try {
-      const response = await fetch(`${API_BASE}/admin/support-users/${agent._id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ status }),
-      });
+      const response = await fetch(
+        `${API_BASE}/admin/support-users/${agent._id}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ status }),
+        },
+      );
       const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.message || "Could not update agent.");
+      if (!response.ok || !result.success)
+        throw new Error(result.message || "Could not update agent.");
       await loadAgents();
     } catch (err) {
       setError(err.message || "Could not update agent.");
@@ -815,14 +879,23 @@ const SupportWorkspace = ({ token, adminUser }) => {
     setError("");
     setPasswordNotice("");
     try {
-      const response = await fetch(`${API_BASE}/admin/support-auth/change-password`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify(passwordForm),
-      });
+      const response = await fetch(
+        `${API_BASE}/admin/support-auth/change-password`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(passwordForm),
+        },
+      );
       const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.message || "Password update failed.");
-      setPasswordNotice("Password updated. Sign out and sign in again using your new password.");
+      if (!response.ok || !result.success)
+        throw new Error(result.message || "Password update failed.");
+      setPasswordNotice(
+        "Password updated. Sign out and sign in again using your new password.",
+      );
       setPasswordForm({ currentPassword: "", newPassword: "" });
     } catch (err) {
       setError(err.message || "Password update failed.");
@@ -834,12 +907,16 @@ const SupportWorkspace = ({ token, adminUser }) => {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch(`${API_BASE}/support-tickets/staff/${selectedTicket._id}/claim`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const response = await fetch(
+        `${API_BASE}/support-tickets/staff/${selectedTicket._id}/claim`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
       const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.message || "Could not claim ticket.");
+      if (!response.ok || !result.success)
+        throw new Error(result.message || "Could not claim ticket.");
       setSelectedTicket(result.data);
       setStatus(result.data.status || "in_progress");
       await loadTickets();
@@ -850,27 +927,68 @@ const SupportWorkspace = ({ token, adminUser }) => {
     }
   };
 
-  const pretty = (value) => String(value || "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-  const dateText = (value) => value ? new Date(value).toLocaleString() : "—";
+  const pretty = (value) =>
+    String(value || "")
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+  const dateText = (value) => (value ? new Date(value).toLocaleString() : "—");
 
   return (
     <section className="max-w-7xl mx-auto">
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
         <div>
-          <p className="text-[#a9e93f] text-sm tracking-widest uppercase">CodeBug Helpdesk</p>
-          <h2 className="text-2xl md:text-3xl text-white font-['Press_Start_2P'] mt-3">Support Tickets</h2>
-          <p className="text-gray-400 mt-3">Signed in as {adminUser?.name || adminUser?.email || "Support Staff"} · {pretty(role)}</p>
+          <p className="text-[#a9e93f] text-sm tracking-widest uppercase">
+            CodeBug Helpdesk
+          </p>
+          <h2 className="text-2xl md:text-3xl text-white font-['Press_Start_2P'] mt-3">
+            Support Tickets
+          </h2>
+          <p className="text-gray-400 mt-3">
+            Signed in as{" "}
+            {adminUser?.name || adminUser?.email || "Support Staff"} ·{" "}
+            {pretty(role)}
+          </p>
         </div>
-        <button onClick={loadTickets} className="px-5 py-3 border border-[#a9e93f] text-[#a9e93f] hover:bg-[#a9e93f] hover:text-black" disabled={loadingTickets}>
+        <button
+          onClick={loadTickets}
+          className="px-5 py-3 border border-[#a9e93f] text-[#a9e93f] hover:bg-[#a9e93f] hover:text-black"
+          disabled={loadingTickets}
+        >
           {loadingTickets ? "REFRESHING..." : "REFRESH TICKETS"}
         </button>
       </div>
 
-      {error && <div className="mb-5 p-3 border border-red-500 text-red-300 bg-red-950/30">{error}</div>}
+      {error && (
+        <div className="mb-5 p-3 border border-red-500 text-red-300 bg-red-950/30">
+          {error}
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-2 mb-5">
-        {(role === "support_agent" ? ["all", "available", "open", "in_progress", "awaiting_response", "resolved", "closed"] : ["all", "open", "in_progress", "awaiting_response", "resolved", "closed"]).map((item) => (
-          <button key={item} onClick={() => setFilter(item)} className={`px-3 py-2 border text-sm ${filter === item ? "bg-[#a9e93f] text-black border-[#a9e93f]" : "border-gray-700 text-gray-300 hover:border-[#a9e93f]"}`}>
+        {(role === "support_agent"
+          ? [
+              "all",
+              "available",
+              "open",
+              "in_progress",
+              "awaiting_response",
+              "resolved",
+              "closed",
+            ]
+          : [
+              "all",
+              "open",
+              "in_progress",
+              "awaiting_response",
+              "resolved",
+              "closed",
+            ]
+        ).map((item) => (
+          <button
+            key={item}
+            onClick={() => setFilter(item)}
+            className={`px-3 py-2 border text-sm ${filter === item ? "bg-[#a9e93f] text-black border-[#a9e93f]" : "border-gray-700 text-gray-300 hover:border-[#a9e93f]"}`}
+          >
             {pretty(item)}
           </button>
         ))}
@@ -879,22 +997,47 @@ const SupportWorkspace = ({ token, adminUser }) => {
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(280px,0.85fr)_minmax(0,1.5fr)] gap-5">
         <div className="space-y-3">
           <div className="flex justify-between text-gray-400 text-sm px-1">
-            <span>{tickets.length} ticket(s)</span><span>Newest activity first</span>
+            <span>{tickets.length} ticket(s)</span>
+            <span>Newest activity first</span>
           </div>
-          {loadingTickets && <p className="text-gray-400 p-4">Loading tickets...</p>}
-          {!loadingTickets && tickets.length === 0 && <div className="border border-gray-800 bg-[#0b0b1e] p-6 text-gray-400">No tickets found for this filter.</div>}
+          {loadingTickets && (
+            <p className="text-gray-400 p-4">Loading tickets...</p>
+          )}
+          {!loadingTickets && tickets.length === 0 && (
+            <div className="border border-gray-800 bg-[#0b0b1e] p-6 text-gray-400">
+              No tickets found for this filter.
+            </div>
+          )}
           {tickets.map((ticket) => (
-            <button key={ticket._id} onClick={() => openTicket(ticket._id)} className={`w-full text-left p-4 border bg-[#0b0b1e] transition-colors ${selectedTicket?._id === ticket._id ? "border-[#a9e93f]" : "border-gray-800 hover:border-[#5c6eea]"}`}>
+            <button
+              key={ticket._id}
+              onClick={() => openTicket(ticket._id)}
+              className={`w-full text-left p-4 border bg-[#0b0b1e] transition-colors ${selectedTicket?._id === ticket._id ? "border-[#a9e93f]" : "border-gray-800 hover:border-[#5c6eea]"}`}
+            >
               <div className="flex justify-between gap-3 mb-2">
-                <span className="text-[#a9e93f] text-xs">{ticket.ticket_number || ticket._id}</span>
-                <span className="text-xs text-gray-400">{pretty(ticket.status)}</span>
+                <span className="text-[#a9e93f] text-xs">
+                  {ticket.ticket_number || ticket._id}
+                </span>
+                <span className="text-xs text-gray-400">
+                  {pretty(ticket.status)}
+                </span>
               </div>
               <h3 className="text-white font-semibold">{ticket.subject}</h3>
-              <p className="text-gray-400 text-sm mt-2">{ticket.team_name || "Team"} · {ticket.creator_name || ticket.leader_name || ticket.creator_email || ticket.leader_email || "Team member"}</p>
+              <p className="text-gray-400 text-sm mt-2">
+                {ticket.team_name || "Team"} ·{" "}
+                {ticket.creator_name ||
+                  ticket.leader_name ||
+                  ticket.creator_email ||
+                  ticket.leader_email ||
+                  "Team member"}
+              </p>
               <div className="flex flex-wrap justify-between gap-2 mt-3 text-xs text-gray-500">
-                <span>{pretty(ticket.priority)} priority</span><span>{dateText(ticket.updated_at)}</span>
+                <span>{pretty(ticket.priority)} priority</span>
+                <span>{dateText(ticket.updated_at)}</span>
               </div>
-              <p className="mt-2 text-xs text-[#ce4df0]">Assigned: {ticket.assigned_name || "Available for agents"}</p>
+              <p className="mt-2 text-xs text-[#ce4df0]">
+                Assigned: {ticket.assigned_name || "Available for agents"}
+              </p>
             </button>
           ))}
         </div>
@@ -909,59 +1052,192 @@ const SupportWorkspace = ({ token, adminUser }) => {
               <div className="border-b border-gray-800 pb-4 mb-4">
                 <div className="flex flex-wrap justify-between gap-3">
                   <div>
-                    <p className="text-[#a9e93f] text-xs">{selectedTicket.ticket_number}</p>
-                    <h3 className="text-xl md:text-2xl text-white mt-2">{selectedTicket.subject}</h3>
-                    <p className="text-gray-400 text-sm mt-2">{selectedTicket.team_name} · Raised by {selectedTicket.creator_name || selectedTicket.leader_name} ({selectedTicket.creator_email || selectedTicket.leader_email})</p>
+                    <p className="text-[#a9e93f] text-xs">
+                      {selectedTicket.ticket_number}
+                    </p>
+                    <h3 className="text-xl md:text-2xl text-white mt-2">
+                      {selectedTicket.subject}
+                    </h3>
+                    <p className="text-gray-400 text-sm mt-2">
+                      {selectedTicket.team_name} · Raised by{" "}
+                      {selectedTicket.creator_name ||
+                        selectedTicket.leader_name}{" "}
+                      (
+                      {selectedTicket.creator_email ||
+                        selectedTicket.leader_email}
+                      )
+                    </p>
                   </div>
-                  <span className="h-fit px-3 py-1 border border-[#5c6eea] text-[#a9e93f] text-xs">{pretty(selectedTicket.category)}</span>
+                  <span className="h-fit px-3 py-1 border border-[#5c6eea] text-[#a9e93f] text-xs">
+                    {pretty(selectedTicket.category)}
+                  </span>
                 </div>
-                <p className="text-gray-300 whitespace-pre-wrap mt-4">{selectedTicket.description}</p>
+                <p className="text-gray-300 whitespace-pre-wrap mt-4">
+                  {selectedTicket.description}
+                </p>
               </div>
 
-              {role === "support_agent" && !selectedTicket.assigned_to && <div className="mb-5 rounded border border-[#a9e93f]/40 bg-[#a9e93f]/10 p-4"><p className="text-white mb-3">This ticket is available. Claim it to view the private conversation and start resolving it.</p><button onClick={claimTicket} disabled={busy} className="px-4 py-2 bg-[#a9e93f] text-black font-semibold disabled:opacity-50">{busy ? "CLAIMING..." : "CLAIM THIS TICKET"}</button></div>}
-              {(role !== "support_agent" || selectedTicket.assigned_to === String(adminUser?._id || adminUser?.id || "")) && <><div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
-                <label className="text-gray-400 text-xs">STATUS
-                  <select value={status} onChange={(e) => setStatus(e.target.value)} className="block w-full mt-2 bg-[#151515] border border-gray-700 text-white p-2">
-                    {["open", "in_progress", "awaiting_response", "resolved", "closed"].map((v) => <option key={v} value={v}>{pretty(v)}</option>)}
-                  </select>
-                </label>
-                <label className="text-gray-400 text-xs">PRIORITY
-                  <select value={priority} onChange={(e) => setPriority(e.target.value)} className="block w-full mt-2 bg-[#151515] border border-gray-700 text-white p-2">
-                    {["low", "normal", "high", "urgent"].map((v) => <option key={v} value={v}>{pretty(v)}</option>)}
-                  </select>
-                </label>
-                {canAssign && <label className="text-gray-400 text-xs">ASSIGNED SUPPORT AGENT
-                  <select value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)} className="block w-full mt-2 bg-[#151515] border border-gray-700 text-white p-2">
-                    <option value="">Unassigned / Return to queue</option>
-                    {agents.filter((agent) => agent.status !== "inactive").map((agent) => <option key={agent._id} value={agent._id}>{agent.name || agent.email} · {agent.email}</option>)}
-                  </select>
-                </label>}
-              </div></>}
-              {(role !== "support_agent" || selectedTicket.assigned_to === String(adminUser?._id || adminUser?.id || "")) && <div className="flex flex-wrap gap-2 mb-5">
-                <button onClick={saveTicket} disabled={busy} className="px-4 py-2 bg-[#5c6eea] text-white hover:bg-[#4a5bc4] disabled:opacity-50">Save ticket changes</button>
-                <button onClick={addInternalNote} disabled={busy} className="px-4 py-2 border border-[#ce4df0] text-[#ce4df0] hover:bg-[#ce4df0] hover:text-black disabled:opacity-50">Add internal note</button>
-              </div>}
+              {role === "support_agent" && !selectedTicket.assigned_to && (
+                <div className="mb-5 rounded border border-[#a9e93f]/40 bg-[#a9e93f]/10 p-4">
+                  <p className="text-white mb-3">
+                    This ticket is available. Claim it to view the private
+                    conversation and start resolving it.
+                  </p>
+                  <button
+                    onClick={claimTicket}
+                    disabled={busy}
+                    className="px-4 py-2 bg-[#a9e93f] text-black font-semibold disabled:opacity-50"
+                  >
+                    {busy ? "CLAIMING..." : "CLAIM THIS TICKET"}
+                  </button>
+                </div>
+              )}
+              {(role !== "support_agent" ||
+                selectedTicket.assigned_to ===
+                  String(adminUser?._id || adminUser?.id || "")) && (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                    <label className="text-gray-400 text-xs">
+                      STATUS
+                      <select
+                        value={status}
+                        onChange={(e) => setStatus(e.target.value)}
+                        className="block w-full mt-2 bg-[#151515] border border-gray-700 text-white p-2"
+                      >
+                        {[
+                          "open",
+                          "in_progress",
+                          "awaiting_response",
+                          "resolved",
+                          "closed",
+                        ].map((v) => (
+                          <option key={v} value={v}>
+                            {pretty(v)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="text-gray-400 text-xs">
+                      PRIORITY
+                      <select
+                        value={priority}
+                        onChange={(e) => setPriority(e.target.value)}
+                        className="block w-full mt-2 bg-[#151515] border border-gray-700 text-white p-2"
+                      >
+                        {["low", "normal", "high", "urgent"].map((v) => (
+                          <option key={v} value={v}>
+                            {pretty(v)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {canAssign && (
+                      <label className="text-gray-400 text-xs">
+                        ASSIGNED SUPPORT AGENT
+                        <select
+                          value={assigneeId}
+                          onChange={(e) => setAssigneeId(e.target.value)}
+                          className="block w-full mt-2 bg-[#151515] border border-gray-700 text-white p-2"
+                        >
+                          <option value="">Unassigned / Return to queue</option>
+                          {agents
+                            .filter((agent) => agent.status !== "inactive")
+                            .map((agent) => (
+                              <option key={agent._id} value={agent._id}>
+                                {agent.name || agent.email} · {agent.email}
+                              </option>
+                            ))}
+                        </select>
+                      </label>
+                    )}
+                  </div>
+                </>
+              )}
+              {(role !== "support_agent" ||
+                selectedTicket.assigned_to ===
+                  String(adminUser?._id || adminUser?.id || "")) && (
+                <div className="flex flex-wrap gap-2 mb-5">
+                  <button
+                    onClick={saveTicket}
+                    disabled={busy}
+                    className="px-4 py-2 bg-[#5c6eea] text-white hover:bg-[#4a5bc4] disabled:opacity-50"
+                  >
+                    Save ticket changes
+                  </button>
+                  <button
+                    onClick={addInternalNote}
+                    disabled={busy}
+                    className="px-4 py-2 border border-[#ce4df0] text-[#ce4df0] hover:bg-[#ce4df0] hover:text-black disabled:opacity-50"
+                  >
+                    Add internal note
+                  </button>
+                </div>
+              )}
 
-              {(role !== "support_agent" || selectedTicket.assigned_to === String(adminUser?._id || adminUser?.id || "")) && <><h4 className="text-[#a9e93f] font-semibold mb-3">Conversation & internal notes</h4>
-              <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1 mb-5">
-                {(selectedTicket.messages || []).map((message, index) => (
-                  <div key={`${message.created_at || index}-${index}`} className={`p-3 border ${message.internal ? "border-[#ce4df0] bg-[#ce4df0]/10" : "border-gray-800 bg-[#151515]"}`}>
-                    <div className="flex flex-wrap justify-between gap-2 text-xs mb-2">
-                      <span className={message.internal ? "text-[#ce4df0]" : "text-[#a9e93f]"}>{message.sender_name || pretty(message.sender_role)} {message.internal ? "· INTERNAL NOTE" : ""}</span>
-                      <span className="text-gray-500">{dateText(message.created_at)}</span>
+              {(role !== "support_agent" ||
+                selectedTicket.assigned_to ===
+                  String(adminUser?._id || adminUser?.id || "")) && (
+                <>
+                  <h4 className="text-[#a9e93f] font-semibold mb-3">
+                    Conversation & internal notes
+                  </h4>
+                  <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1 mb-5">
+                    {(selectedTicket.messages || []).map((message, index) => (
+                      <div
+                        key={`${message.created_at || index}-${index}`}
+                        className={`p-3 border ${message.internal ? "border-[#ce4df0] bg-[#ce4df0]/10" : "border-gray-800 bg-[#151515]"}`}
+                      >
+                        <div className="flex flex-wrap justify-between gap-2 text-xs mb-2">
+                          <span
+                            className={
+                              message.internal
+                                ? "text-[#ce4df0]"
+                                : "text-[#a9e93f]"
+                            }
+                          >
+                            {message.sender_name || pretty(message.sender_role)}{" "}
+                            {message.internal ? "· INTERNAL NOTE" : ""}
+                          </span>
+                          <span className="text-gray-500">
+                            {dateText(message.created_at)}
+                          </span>
+                        </div>
+                        <p className="text-gray-200 whitespace-pre-wrap text-sm">
+                          {message.body}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                  <form
+                    onSubmit={sendReply}
+                    className="border-t border-gray-800 pt-4"
+                  >
+                    <label className="block text-gray-400 text-sm mb-2">
+                      Reply to team leader
+                    </label>
+                    <textarea
+                      value={reply}
+                      onChange={(e) => setReply(e.target.value)}
+                      rows={4}
+                      maxLength={5000}
+                      placeholder="Write your response..."
+                      className="w-full bg-[#151515] border border-gray-700 text-white p-3 resize-y"
+                    />
+                    <div className="flex justify-between items-center gap-3 mt-3">
+                      <span className="text-xs text-gray-500">
+                        {reply.length}/5000
+                      </span>
+                      <button
+                        type="submit"
+                        disabled={busy || !reply.trim()}
+                        className="px-5 py-2 bg-[#a9e93f] text-black font-semibold disabled:opacity-50"
+                      >
+                        {busy ? "PLEASE WAIT..." : "SEND REPLY"}
+                      </button>
                     </div>
-                    <p className="text-gray-200 whitespace-pre-wrap text-sm">{message.body}</p>
-                  </div>
-                ))}
-              </div>
-              <form onSubmit={sendReply} className="border-t border-gray-800 pt-4">
-                <label className="block text-gray-400 text-sm mb-2">Reply to team leader</label>
-                <textarea value={reply} onChange={(e) => setReply(e.target.value)} rows={4} maxLength={5000} placeholder="Write your response..." className="w-full bg-[#151515] border border-gray-700 text-white p-3 resize-y" />
-                <div className="flex justify-between items-center gap-3 mt-3">
-                  <span className="text-xs text-gray-500">{reply.length}/5000</span>
-                  <button type="submit" disabled={busy || !reply.trim()} className="px-5 py-2 bg-[#a9e93f] text-black font-semibold disabled:opacity-50">{busy ? "PLEASE WAIT..." : "SEND REPLY"}</button>
-                </div>
-              </form></>}
+                  </form>
+                </>
+              )}
             </div>
           )}
         </div>
@@ -969,35 +1245,154 @@ const SupportWorkspace = ({ token, adminUser }) => {
 
       {role === "admin" && (
         <section className="mt-10 border border-[#ce4df0]/50 bg-[#0b0b1e] p-5">
-          <h3 className="text-xl text-white font-['Press_Start_2P'] mb-5">Support Agents</h3>
-          {agentNotice && <p className="mb-4 border border-[#a9e93f]/40 p-3 text-[#a9e93f]">{agentNotice}</p>}
-          <form onSubmit={createAgent} className="grid gap-3 md:grid-cols-4 mb-6">
-            <input required value={agentForm.name} onChange={(e) => setAgentForm({ ...agentForm, name: e.target.value })} placeholder="Agent name" className="bg-black border border-gray-700 p-3 text-white" />
-            <input required type="email" value={agentForm.email} onChange={(e) => setAgentForm({ ...agentForm, email: e.target.value })} placeholder="Agent email" className="bg-black border border-gray-700 p-3 text-white" />
-            <input required minLength={8} type="password" value={agentForm.password} onChange={(e) => setAgentForm({ ...agentForm, password: e.target.value })} placeholder="Temporary password (8+)" className="bg-black border border-gray-700 p-3 text-white" />
-            <button className="bg-[#ce4df0] text-white font-semibold p-3">ADD SUPPORT AGENT</button>
+          <h3 className="text-xl text-white font-['Press_Start_2P'] mb-5">
+            Support Agents
+          </h3>
+          {agentNotice && (
+            <p className="mb-4 border border-[#a9e93f]/40 p-3 text-[#a9e93f]">
+              {agentNotice}
+            </p>
+          )}
+          <form
+            onSubmit={createAgent}
+            className="grid gap-3 md:grid-cols-4 mb-6"
+          >
+            <input
+              required
+              value={agentForm.name}
+              onChange={(e) =>
+                setAgentForm({ ...agentForm, name: e.target.value })
+              }
+              placeholder="Agent name"
+              className="bg-black border border-gray-700 p-3 text-white"
+            />
+            <input
+              required
+              type="email"
+              value={agentForm.email}
+              onChange={(e) =>
+                setAgentForm({ ...agentForm, email: e.target.value })
+              }
+              placeholder="Agent email"
+              className="bg-black border border-gray-700 p-3 text-white"
+            />
+            <div className="relative">
+              <input
+                required
+                minLength={8}
+                type={showAgentPassword ? "text" : "password"}
+                value={agentForm.password}
+                onChange={(e) =>
+                  setAgentForm({ ...agentForm, password: e.target.value })
+                }
+                placeholder="Temporary password (8+)"
+                className="w-full bg-black border border-gray-700 p-3 pr-16 text-white"
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowAgentPassword((prev) => !prev)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a9e93f] text-xs font-semibold"
+              >
+                {showAgentPassword ? "HIDE" : "SHOW"}
+              </button>
+            </div>
           </form>
-          <p className="text-xs text-gray-500 mb-4">Agents sign in at <code>/support-login</code>. Give credentials to the agent privately; never share them in a public group.</p>
+          <p className="text-xs text-gray-500 mb-4">
+            Agents sign in at <code>/support-login</code>. Give credentials to
+            the agent privately; never share them in a public group.
+          </p>
           <div className="space-y-2">
             {agents.map((agent) => (
-              <div key={agent._id} className="flex flex-wrap items-center justify-between gap-3 border border-gray-800 p-3">
-                <div><p className="text-white font-semibold">{agent.name || agent.email}</p><p className="text-xs text-gray-400">{agent.email} · {agent.role} · {tickets.filter((ticket) => ticket.assigned_to === agent._id).length} ticket(s) in current view</p></div>
-                <div className="flex items-center gap-3"><span className={`text-xs ${agent.status === "inactive" ? "text-red-300" : "text-[#a9e93f]"}`}>{agent.status || "active"}</span><button onClick={() => updateAgentStatus(agent, agent.status === "inactive" ? "active" : "inactive")} className="border border-gray-600 px-3 py-2 text-xs text-white">{agent.status === "inactive" ? "ACTIVATE" : "DEACTIVATE"}</button></div>
+              <div
+                key={agent._id}
+                className="flex flex-wrap items-center justify-between gap-3 border border-gray-800 p-3"
+              >
+                <div>
+                  <p className="text-white font-semibold">
+                    {agent.name || agent.email}
+                  </p>
+                  <p className="text-xs text-gray-400">
+                    {agent.email} · {agent.role} ·{" "}
+                    {
+                      tickets.filter(
+                        (ticket) => ticket.assigned_to === agent._id,
+                      ).length
+                    }{" "}
+                    ticket(s) in current view
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`text-xs ${agent.status === "inactive" ? "text-red-300" : "text-[#a9e93f]"}`}
+                  >
+                    {agent.status || "active"}
+                  </span>
+                  <button
+                    onClick={() =>
+                      updateAgentStatus(
+                        agent,
+                        agent.status === "inactive" ? "active" : "inactive",
+                      )
+                    }
+                    className="border border-gray-600 px-3 py-2 text-xs text-white"
+                  >
+                    {agent.status === "inactive" ? "ACTIVATE" : "DEACTIVATE"}
+                  </button>
+                </div>
               </div>
             ))}
-            {agents.length === 0 && <p className="text-gray-500 text-sm">No support accounts created yet.</p>}
+            {agents.length === 0 && (
+              <p className="text-gray-500 text-sm">
+                No support accounts created yet.
+              </p>
+            )}
           </div>
         </section>
       )}
 
       {role === "support_agent" && (
         <section className="mt-8 max-w-2xl border border-gray-800 bg-[#0b0b1e] p-5">
-          <h3 className="text-white text-lg font-semibold mb-4">Account Security · Change Password</h3>
-          {passwordNotice && <p className="text-[#a9e93f] text-sm mb-3">{passwordNotice}</p>}
-          <form onSubmit={changeAgentPassword} className="grid gap-3 sm:grid-cols-2">
-            <input type="password" required value={passwordForm.currentPassword} onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })} placeholder="Current password" className="bg-black border border-gray-700 p-3 text-white" />
-            <input type="password" required minLength={8} value={passwordForm.newPassword} onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })} placeholder="New password (8+ characters)" className="bg-black border border-gray-700 p-3 text-white" />
-            <button className="sm:col-span-2 bg-[#5c6eea] p-3 text-white font-semibold">UPDATE PASSWORD</button>
+          <h3 className="text-white text-lg font-semibold mb-4">
+            Account Security · Change Password
+          </h3>
+          {passwordNotice && (
+            <p className="text-[#a9e93f] text-sm mb-3">{passwordNotice}</p>
+          )}
+          <form
+            onSubmit={changeAgentPassword}
+            className="grid gap-3 sm:grid-cols-2"
+          >
+            <input
+              type="password"
+              required
+              value={passwordForm.currentPassword}
+              onChange={(e) =>
+                setPasswordForm({
+                  ...passwordForm,
+                  currentPassword: e.target.value,
+                })
+              }
+              placeholder="Current password"
+              className="bg-black border border-gray-700 p-3 text-white"
+            />
+            <input
+              type="password"
+              required
+              minLength={8}
+              value={passwordForm.newPassword}
+              onChange={(e) =>
+                setPasswordForm({
+                  ...passwordForm,
+                  newPassword: e.target.value,
+                })
+              }
+              placeholder="New password (8+ characters)"
+              className="bg-black border border-gray-700 p-3 text-white"
+            />
+            <button className="sm:col-span-2 bg-[#5c6eea] p-3 text-white font-semibold">
+              UPDATE PASSWORD
+            </button>
           </form>
         </section>
       )}
@@ -1006,6 +1401,7 @@ const SupportWorkspace = ({ token, adminUser }) => {
 };
 
 const Login = ({ onLogin }) => {
+  const [showAgentPassword, setShowAgentPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -1037,7 +1433,9 @@ const Login = ({ onLogin }) => {
           return;
         }
         if (!isSupportLogin && user.role !== "admin") {
-          setError("Support agents must use the separate Support Agent Login page.");
+          setError(
+            "Support agents must use the separate Support Agent Login page.",
+          );
           return;
         }
         onLogin(data.data.token, user);
@@ -1056,13 +1454,17 @@ const Login = ({ onLogin }) => {
     setError("");
     setResetNotice("");
     try {
-      const response = await fetch(`${API_BASE}/admin/support-auth/request-reset`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: resetEmail.trim() }),
-      });
+      const response = await fetch(
+        `${API_BASE}/admin/support-auth/request-reset`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: resetEmail.trim() }),
+        },
+      );
       const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.message || "Could not request reset.");
+      if (!response.ok || !result.success)
+        throw new Error(result.message || "Could not request reset.");
       setResetNotice(result.message);
     } catch (err) {
       setError(err.message || "Could not request password reset.");
@@ -1074,13 +1476,21 @@ const Login = ({ onLogin }) => {
     setError("");
     setResetNotice("");
     try {
-      const response = await fetch(`${API_BASE}/admin/support-auth/reset-password`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: resetEmail.trim(), code: resetCode.trim(), password: resetPassword }),
-      });
+      const response = await fetch(
+        `${API_BASE}/admin/support-auth/reset-password`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: resetEmail.trim(),
+            code: resetCode.trim(),
+            password: resetPassword,
+          }),
+        },
+      );
       const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.message || "Password reset failed.");
+      if (!response.ok || !result.success)
+        throw new Error(result.message || "Password reset failed.");
       setResetNotice("Password reset successfully. Return to login.");
       setResetMode(false);
       setPassword("");
@@ -1102,66 +1512,131 @@ const Login = ({ onLogin }) => {
             {error}
           </div>
         )}
-        {resetNotice && <div className="mb-4 border border-[#a9e93f]/40 p-3 text-[#a9e93f] text-sm">{resetNotice}</div>}
+        {resetNotice && (
+          <div className="mb-4 border border-[#a9e93f]/40 p-3 text-[#a9e93f] text-sm">
+            {resetNotice}
+          </div>
+        )}
         {resetMode ? (
           <div className="space-y-5">
             <form onSubmit={requestPasswordReset} className="space-y-3">
-              <label className="block text-[#a9e93f] text-xs">Support agent email
-                <input type="email" required value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} className="mt-2 w-full bg-[#1a1a1a] text-white p-3 border border-[#5c6eea]" />
+              <label className="block text-[#a9e93f] text-xs">
+                Support agent email
+                <input
+                  type="email"
+                  required
+                  value={resetEmail}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                  className="mt-2 w-full bg-[#1a1a1a] text-white p-3 border border-[#5c6eea]"
+                />
               </label>
-              <button className="w-full py-3 bg-[#5c6eea] text-white">SEND RESET CODE</button>
+              <button className="w-full py-3 bg-[#5c6eea] text-white">
+                SEND RESET CODE
+              </button>
             </form>
             <form onSubmit={completePasswordReset} className="space-y-3">
-              <input required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={resetCode} onChange={(e) => setResetCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit email code" className="w-full bg-[#1a1a1a] text-white p-3 border border-[#5c6eea]" />
-              <input required minLength={8} type="password" value={resetPassword} onChange={(e) => setResetPassword(e.target.value)} placeholder="New password (8+ characters)" className="w-full bg-[#1a1a1a] text-white p-3 border border-[#5c6eea]" />
-              <button className="w-full py-3 bg-[#a9e93f] text-black font-bold">RESET PASSWORD</button>
+              <input
+                required
+                inputMode="numeric"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                value={resetCode}
+                onChange={(e) =>
+                  setResetCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                }
+                placeholder="6-digit email code"
+                className="w-full bg-[#1a1a1a] text-white p-3 border border-[#5c6eea]"
+              />
+              <input
+                required
+                minLength={8}
+                type="password"
+                value={resetPassword}
+                onChange={(e) => setResetPassword(e.target.value)}
+                placeholder="New password (8+ characters)"
+                className="w-full bg-[#1a1a1a] text-white p-3 border border-[#5c6eea]"
+              />
+              <button className="w-full py-3 bg-[#a9e93f] text-black font-bold">
+                RESET PASSWORD
+              </button>
             </form>
-            <button type="button" onClick={() => { setResetMode(false); setError(""); }} className="w-full text-sm text-gray-400 hover:text-white">Back to login</button>
+            <button
+              type="button"
+              onClick={() => {
+                setResetMode(false);
+                setError("");
+              }}
+              className="w-full text-sm text-gray-400 hover:text-white"
+            >
+              Back to login
+            </button>
           </div>
         ) : (
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div>
-            <label className="block text-[#a9e93f] mb-2 font-['Press_Start_2P'] text-xs">
-              Email
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-[#1a1a1a] text-white p-4 border border-[#5c6eea] focus:border-[#a9e93f] outline-none"
-              placeholder="admin@codebug.com"
-              required
-            />
-          </div>
-          <div>
-            <label className="block text-[#a9e93f] mb-2 font-['Press_Start_2P'] text-xs">
-              Password
-            </label>
-            <div className="relative">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div>
+              <label className="block text-[#a9e93f] mb-2 font-['Press_Start_2P'] text-xs">
+                Email
+              </label>
               <input
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-[#1a1a1a] text-white p-4 pr-14 border border-[#5c6eea] focus:border-[#a9e93f] outline-none"
-                placeholder="password"
-                autoComplete="current-password"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full bg-[#1a1a1a] text-white p-4 border border-[#5c6eea] focus:border-[#a9e93f] outline-none"
+                placeholder="admin@codebug.com"
                 required
               />
-              <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 px-2 py-1 text-[#a9e93f] hover:text-white">
-                {showPassword ? "HIDE" : "SHOW"}
-              </button>
             </div>
-          </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-4 bg-[#5c6eea] text-white font-['Press_Start_2P'] text-sm hover:bg-[#4a5bc4] transition-colors disabled:opacity-50"
-          >
-            {loading ? "AUTHENTICATING..." : "LOGIN >"}
-          </button>
-          {isSupportLogin && <button type="button" onClick={() => { setResetMode(true); setResetEmail(email); setError(""); }} className="w-full text-sm text-gray-400 hover:text-[#a9e93f]">Forgot password?</button>}
-          <a href={isSupportLogin ? "/" : "/support-login"} className="block text-center text-sm text-gray-400 hover:text-[#a9e93f]">{isSupportLogin ? "Admin login" : "Support agent login"}</a>
-        </form>
+            <div>
+              <label className="block text-[#a9e93f] mb-2 font-['Press_Start_2P'] text-xs">
+                Password
+              </label>
+
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Password"
+                  required
+                  className="w-full bg-[#e8efff] text-black border border-[#a9e93f] p-3 pr-16 focus:border-[#a9e93f] outline-none"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a9e93f] text-xs font-semibold"
+                >
+                  {showPassword ? "HIDE" : "SHOW"}
+                </button>
+              </div>
+            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-4 bg-[#5c6eea] text-white font-['Press_Start_2P'] text-sm hover:bg-[#4a5bc4] transition-colors disabled:opacity-50"
+            >
+              {loading ? "AUTHENTICATING..." : "LOGIN >"}
+            </button>
+            {isSupportLogin && (
+              <button
+                type="button"
+                onClick={() => {
+                  setResetMode(true);
+                  setResetEmail(email);
+                  setError("");
+                }}
+                className="w-full text-sm text-gray-400 hover:text-[#a9e93f]"
+              >
+                Forgot password?
+              </button>
+            )}
+            <a
+              href={isSupportLogin ? "/" : "/support-login"}
+              className="block text-center text-sm text-gray-400 hover:text-[#a9e93f]"
+            >
+              {isSupportLogin ? "Admin login" : "Support agent login"}
+            </a>
+          </form>
         )}
       </div>
     </div>
@@ -1187,7 +1662,9 @@ const toIndiaDateTimeInput = (value) => {
     minute: "2-digit",
     hourCycle: "h23",
   }).formatToParts(date);
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const values = Object.fromEntries(
+    parts.map((part) => [part.type, part.value]),
+  );
   return `${values.year}-${values.month}-${values.day}T${values.hour}:${values.minute}`;
 };
 
@@ -1213,7 +1690,9 @@ const App = () => {
       try {
         const user = JSON.parse(storedUser);
         const supportPath = window.location.pathname === "/support-login";
-        const roleMatchesPath = supportPath ? user.role === "support_agent" : user.role === "admin";
+        const roleMatchesPath = supportPath
+          ? user.role === "support_agent"
+          : user.role === "admin";
         if (roleMatchesPath) {
           setToken(storedToken);
           setAdminUser(user);
@@ -1330,7 +1809,9 @@ const App = () => {
         await fetchWebsiteData();
 
         // Keep the saved values visible in the form after refreshing.
-        alert("Event date and team registration deadline updated successfully!");
+        alert(
+          "Event date and team registration deadline updated successfully!",
+        );
       } else {
         alert("Error: " + (data.message || "Save failed"));
       }
@@ -1377,8 +1858,15 @@ const App = () => {
     return (
       <div className="min-h-screen bg-[#030402] p-4 md:p-8 mt-20 font-['VT323']">
         <div className="flex justify-between items-center mb-8 gap-4">
-          <h1 className="text-2xl md:text-3xl font-bold text-white font-['Press_Start_2P'] text-[#ce4df0]">Support Workspace</h1>
-          <button onClick={handleLogout} className="px-4 py-2 border border-red-500 text-red-400">LOGOUT</button>
+          <h1 className="text-2xl md:text-3xl font-bold text-white font-['Press_Start_2P'] text-[#ce4df0]">
+            Support Workspace
+          </h1>
+          <button
+            onClick={handleLogout}
+            className="px-4 py-2 border border-red-500 text-red-400"
+          >
+            LOGOUT
+          </button>
         </div>
         <SupportWorkspace token={token} adminUser={adminUser} />
       </div>
@@ -1628,7 +2116,9 @@ const App = () => {
                   required
                 />
                 <p className="text-white/60 text-xs mt-2">
-                  This single date and time controls the homepage countdown and the team registration deadline. Team editing locks automatically when it is reached.
+                  This single date and time controls the homepage countdown and
+                  the team registration deadline. Team editing locks
+                  automatically when it is reached.
                 </p>
               </div>
               <button
