@@ -3,7 +3,10 @@ import "./footer.css";
 import { ReactComponent as Copyright } from "../../assets/copyright.svg";
 const footer = () => {
   const developedBy = () => {
-    window.open("https://www.linkedin.com/in/jitesh-patil-64285027a/", "_blank");
+    window.open(
+      "https://www.linkedin.com/in/jitesh-patil-64285027a/",
+      "_blank",
+    );
   };
   return (
     <React.Fragment>
@@ -11,10 +14,13 @@ const footer = () => {
         <p className="copyright">
           Copyrights
           <Copyright className="copyright-icon" />
-          2025-2026 - {"All Rights Reserved."}
+          2026-2027 - {"All Rights Reserved."}
         </p>
         <p className="copyright">
-          Developed & Maintained by <span onClick={developedBy} style={{ cursor: 'pointer' }}>Jitesh Patil</span>
+          Developed & Maintained by{" "}
+          <span onClick={developedBy} style={{ cursor: "pointer" }}>
+            Sahyog College
+          </span>
         </p>
       </div>
     </React.Fragment>

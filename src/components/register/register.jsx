@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -156,7 +155,8 @@ const Register = () => {
         setRegistrationStatus({
           loading: false,
           open: Boolean(result?.success && status?.open),
-          message: status?.message || "Team registration is currently unavailable.",
+          message:
+            status?.message || "Team registration is currently unavailable.",
         });
       })
       .catch((error) => {
@@ -165,11 +165,14 @@ const Register = () => {
           setRegistrationStatus({
             loading: false,
             open: false,
-            message: "We could not verify registration availability. Please try again later.",
+            message:
+              "We could not verify registration availability. Please try again later.",
           });
         }
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -282,7 +285,10 @@ const Register = () => {
 
   const handleSubmit = async () => {
     if (!registrationStatus.open) {
-      setNotification({ message: registrationStatus.message || "Registration is closed.", type: "error" });
+      setNotification({
+        message: registrationStatus.message || "Registration is closed.",
+        type: "error",
+      });
       return;
     }
     if (validateStep(3)) {
@@ -312,13 +318,13 @@ const Register = () => {
           college_name: formData.collegeName,
         };
 
-                const response = await fetch(`${API_BASE}/team/create`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(payload),
-                });
+        const response = await fetch(`${API_BASE}/team/create`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        });
 
         const data = await response.json();
 
@@ -370,7 +376,7 @@ const Register = () => {
       <div
         className="absolute inset-0 z-0 pointer-events-none"
         style={{
-          backgroundImage: 'url("/images/background.jpg")',
+          backgroundImage: 'url("/images/background.webp")',
           backgroundPosition: "top center",
           backgroundRepeat: "repeat-y",
           backgroundSize: "100% auto",
@@ -433,12 +439,24 @@ const Register = () => {
           {isSuccess ? (
             <SuccessView onHome={() => navigate("/")} />
           ) : registrationStatus.loading ? (
-            <div className="text-center py-12 text-white font-['Outfit'] text-xl">Checking registration availability...</div>
+            <div className="text-center py-12 text-white font-['Outfit'] text-xl">
+              Checking registration availability...
+            </div>
           ) : !registrationStatus.open ? (
             <div className="text-center py-12">
-              <h2 className="text-3xl font-bold text-red-400 font-['Outfit'] mb-4">Registration Closed</h2>
-              <p className="text-white/80 font-['Outfit'] text-xl mb-8">{registrationStatus.message}</p>
-              <button type="button" onClick={() => navigate("/")} className="px-8 py-3 bg-[#5c6eea] text-white font-['Outfit'] border-2 border-white shadow-[4px_4px_0_white]">Back to Home</button>
+              <h2 className="text-3xl font-bold text-red-400 font-['Outfit'] mb-4">
+                Registration Closed
+              </h2>
+              <p className="text-white/80 font-['Outfit'] text-xl mb-8">
+                {registrationStatus.message}
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate("/")}
+                className="px-8 py-3 bg-[#5c6eea] text-white font-['Outfit'] border-2 border-white shadow-[4px_4px_0_white]"
+              >
+                Back to Home
+              </button>
             </div>
           ) : (
             <>

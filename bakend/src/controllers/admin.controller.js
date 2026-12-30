@@ -95,6 +95,7 @@ class AdminController {
 
       // Verify password
       const isValidPassword = await AdminModel.verifyPassword(password, admin.password);
+      
       if (!isValidPassword) {
         return res.status(401).json({
           success: false,
