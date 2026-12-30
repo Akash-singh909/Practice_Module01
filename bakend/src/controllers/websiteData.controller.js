@@ -34,14 +34,24 @@ class WebsiteDataController {
         });
       }
 
-      // Get all sections
-      const schedule = await ScheduleModel.getAll();
-      const agenda = await AgendaModel.getAll();
-      const sponsors = await SponsorModel.getAll();
-      const technical_coordinators = await TechnicalCoordinatorModel.getAll();
-      const conveners = await ConvenerModel.getAll();
-      const developers = await DeveloperModel.getAll();
-      const faqs = await FAQModel.getAll();
+     // Fetch all independent sections concurrently
+   const [
+  schedule,
+  agenda,
+  sponsors,
+  technical_coordinators,
+  conveners,
+  developers,
+  faqs
+] = await Promise.all([
+  ScheduleModel.getAll(),
+  AgendaModel.getAll(),
+  SponsorModel.getAll(),
+  TechnicalCoordinatorModel.getAll(),
+  ConvenerModel.getAll(),
+  DeveloperModel.getAll(),
+  FAQModel.getAll()
+]);
 
       res.status(200).json({
         success: true,
