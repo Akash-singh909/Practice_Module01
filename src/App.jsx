@@ -1,8 +1,8 @@
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useEffect, Suspense } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import ReactGA from "react-ga";
 import Error from "./error.jsx";
-import { Navbar } from "./components";
+import Navbar from "./components/navbar/navbar.jsx";
 import GlobalLoader from "./components/ui/GlobalLoader";
 
 // Lazy load page components
@@ -168,23 +168,7 @@ const AppRoutes = () => {
 };
 
 const App = () => {
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    // Show loader for 3.5 seconds on initial load
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 3500);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  return (
-    <>
-      {isLoading && <GlobalLoader />}
-      <AppRoutes />
-    </>
-  );
+  return <AppRoutes />;
 };
 
 export default App;

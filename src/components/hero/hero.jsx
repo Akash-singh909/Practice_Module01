@@ -5,7 +5,7 @@ import ReactGA from "react-ga";
 import KeyboardDoubleArrowRightSharpIcon from "@mui/icons-material/KeyboardDoubleArrowRightSharp";
 import { motion, useScroll, useTransform } from "framer-motion";
 import VanillaTilt from "vanilla-tilt";
-import { Footer } from "../";
+import Footer from "../footer/footer.jsx";
 import { ReactComponent as Calender } from "../../assets/calender.svg";
 import { ReactComponent as Info } from "../../assets/info.svg";
 import { ReactComponent as Location } from "../../assets/location.svg";
@@ -22,7 +22,9 @@ const PixelSnow = React.lazy(() => import("../ui/PixelSnow"));
 
 const Hero = () => {
   const [registrationOpen, setRegistrationOpen] = useState(false);
-  const [registrationStatusLoaded, setRegistrationStatusLoaded] = useState(false);
+  const [registrationStatusLoaded, setRegistrationStatusLoaded] =
+    useState(false);
+  const [enablePixelSnow, setEnablePixelSnow] = useState(false);
   const [websiteInfo, setWebsiteInfo] = useState({
     title: "CODEBUG Hackathon",
     short_details:
@@ -53,7 +55,8 @@ const Hero = () => {
     fetch(`${API_BASE_URL}/team/registration-status`, { cache: "no-store" })
       .then((res) => res.json())
       .then((result) => {
-        if (!cancelled) setRegistrationOpen(Boolean(result?.success && result?.data?.open));
+        if (!cancelled)
+          setRegistrationOpen(Boolean(result?.success && result?.data?.open));
       })
       .catch((error) => {
         console.error("Unable to check registration status:", error);
@@ -62,7 +65,27 @@ const Hero = () => {
       .finally(() => {
         if (!cancelled) setRegistrationStatusLoaded(true);
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia(
+      "(min-width: 769px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+    );
+
+    const updatePixelSnow = () => {
+      setEnablePixelSnow(mediaQuery.matches);
+    };
+
+    updatePixelSnow();
+
+    mediaQuery.addEventListener("change", updatePixelSnow);
+
+    return () => {
+      mediaQuery.removeEventListener("change", updatePixelSnow);
+    };
   }, []);
 
   const navigate = useNavigate();
@@ -148,10 +171,11 @@ const Hero = () => {
             zIndex: -1,
           }}
         >
-          <Suspense fallback={null}>
-            {/* Even more delayed rendering for heavy visual effects */}
-            <PixelSnow color="#5c6eea" />
-          </Suspense>
+          {enablePixelSnow && (
+            <Suspense fallback={null}>
+              <PixelSnow color="#5c6eea" />
+            </Suspense>
+          )}
         </div>
 
         <img
@@ -220,10 +244,25 @@ const Hero = () => {
               onClick={handleRegisterClick}
               role="button"
               aria-disabled={!registrationOpen || !registrationStatusLoaded}
-              style={!registrationOpen || !registrationStatusLoaded ? { opacity: 0.65, cursor: "not-allowed", borderColor: "#777", boxShadow: "none" } : undefined}
+              style={
+                !registrationOpen || !registrationStatusLoaded
+                  ? {
+                      opacity: 0.65,
+                      cursor: "not-allowed",
+                      borderColor: "#777",
+                      boxShadow: "none",
+                    }
+                  : undefined
+              }
             >
               <div>
-                <a>{!registrationStatusLoaded ? "CHECKING REGISTRATION..." : registrationOpen ? "REGISTER NOW" : "REGISTRATION CLOSED"}</a>
+                <a>
+                  {!registrationStatusLoaded
+                    ? "CHECKING REGISTRATION..."
+                    : registrationOpen
+                      ? "REGISTER NOW"
+                      : "REGISTRATION CLOSED"}
+                </a>
               </div>
               {registrationOpen && registrationStatusLoaded && (
                 <div>
@@ -263,14 +302,21 @@ const Hero = () => {
                 onClick={() => handleCardClicks("/guidelines")}
                 role="link"
                 tabIndex={0}
-                onKeyDown={(e) => e.key === "Enter" && handleCardClicks("/guidelines")}
+                onKeyDown={(e) =>
+                  e.key === "Enter" && handleCardClicks("/guidelines")
+                }
               >
                 Guidelines <ArrowRightWhite className="arrow-right-icon" />
               </p>
-              <p className="text3" onClick={() => handleCardClicks("/events")}
+              <p
+                className="text3"
+                onClick={() => handleCardClicks("/events")}
                 role="link"
                 tabIndex={0}
-                onKeyDown={(e) => e.key === "Enter" && handleCardClicks("/events")}>
+                onKeyDown={(e) =>
+                  e.key === "Enter" && handleCardClicks("/events")
+                }
+              >
                 Events <ArrowRightWhite className="arrow-right-icon" />
               </p>
             </motion.div>
@@ -284,17 +330,27 @@ const Hero = () => {
               <h3 className="text4">
                 Information Details <Info className="info-icon" />
               </h3>
-              <p className="text5" onClick={() => handleCardClicks("/info")}
+              <p
+                className="text5"
+                onClick={() => handleCardClicks("/info")}
                 role="link"
                 tabIndex={0}
-                onKeyDown={(e) => e.key === "Enter" && handleCardClicks("/info")}>
+                onKeyDown={(e) =>
+                  e.key === "Enter" && handleCardClicks("/info")
+                }
+              >
                 Event Info &amp; About
                 <ArrowRightWhite className="arrow-right-icon" />
               </p>
-              <p className="text6" onClick={() => handleCardClicks("/judges")}
+              <p
+                className="text6"
+                onClick={() => handleCardClicks("/judges")}
                 role="link"
                 tabIndex={0}
-                onKeyDown={(e) => e.key === "Enter" && handleCardClicks("/judges")}>
+                onKeyDown={(e) =>
+                  e.key === "Enter" && handleCardClicks("/judges")
+                }
+              >
                 Judge Panel
                 <ArrowRightWhite className="arrow-right-icon" />
               </p>
@@ -308,11 +364,17 @@ const Hero = () => {
               <div className="flex justify-items-start">
                 <h3 className="text7">Problem Statements</h3>
               </div>
-              <p className="text8" onClick={() => handleCardClicks("/problem-statements")}
+              <p
+                className="text8"
+                onClick={() => handleCardClicks("/problem-statements")}
                 role="link"
                 tabIndex={0}
-                onKeyDown={(e) => e.key === "Enter" && handleCardClicks("/problem-statements")}>
-                View Set 1 &amp; Set 2 <ArrowRightBlack className="arrow-right-icon" />
+                onKeyDown={(e) =>
+                  e.key === "Enter" && handleCardClicks("/problem-statements")
+                }
+              >
+                View Set 1 &amp; Set 2{" "}
+                <ArrowRightBlack className="arrow-right-icon" />
               </p>
             </motion.div>
             {/* -------------------------- Column 4  ---------------------------------- */}
