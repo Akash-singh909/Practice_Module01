@@ -24,7 +24,7 @@
 .sponsors-title {
   position: relative;
   font-size: 45px;
-  font-family: "Outfit", sans-serif;
+  font-family: "Outfit Variable", sans-serif;
   letter-spacing: 2px;
   font-weight: 900;
   display: flex;
@@ -129,7 +129,7 @@
 
 .sponsor-title a {
   letter-spacing: 2px;
-  font-family: "Outfit", sans-serif;
+  font-family: "Outfit Variable", sans-serif;
   font-weight: 500;
   font-size: 2vw;
   color: #ce4df0;
@@ -144,7 +144,7 @@
   font-size: 1.2vw;
   text-align: justify;
   max-width: 40vw;
-  font-family: "Outfit", sans-serif;
+  font-family: "Outfit Variable", sans-serif;
   color: white;
 }
 

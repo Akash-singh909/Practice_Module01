@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import "./hero.css";
-import { API_BASE_URL } from "../../config/api";
+import { fetchWebsiteData } from "../../services/websiteDataApi";
 
 const CountdownTimer = React.memo(() => {
   const [countdown, setCountdown] = useState({
@@ -54,34 +54,33 @@ const CountdownTimer = React.memo(() => {
       interval = setInterval(update, 1000);
     };
 
-    fetch(`${API_BASE_URL}/website-data/get`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-    })
-      .then((res) => res.json())
+    fetchWebsiteData()
       .then((data) => {
-        if (data.success && data.data && data.data.date_time) {
-          const targetDate = data.data.date_time;
-          // Backward compatibility for older dd/mm/yyyy records.
-          const ddmmyyyyRegex = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
-          const match = String(targetDate).match(ddmmyyyyRegex);
+        if (!data?.date_time) {
+          console.warn(
+            "Event date/time has not been configured in Admin Panel.",
+          );
+          return;
+        }
 
-          if (match) {
-            const day = parseInt(match[1], 10);
-            const month = parseInt(match[2], 10) - 1;
-            const year = parseInt(match[3], 10);
-            startTimer(new Date(year, month, day, 10, 0, 0));
-          } else {
-            // New records are ISO timestamps generated from the single IST
-            // Event Date & Time field in the Admin Panel.
-            startTimer(targetDate);
-          }
+        const targetDate = data.date_time;
+
+        // Backward compatibility for older dd/mm/yyyy records.
+        const ddmmyyyyRegex = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
+        const match = String(targetDate).match(ddmmyyyyRegex);
+
+        if (match) {
+          const day = parseInt(match[1], 10);
+          const month = parseInt(match[2], 10) - 1;
+          const year = parseInt(match[3], 10);
+
+          startTimer(new Date(year, month, day, 10, 0, 0));
         } else {
-          console.warn("Event date/time has not been configured in Admin Panel.");
+          startTimer(targetDate);
         }
       })
-      .catch((err) => {
-        console.error("Unable to load homepage countdown date:", err);
+      .catch((error) => {
+        console.error("Unable to load homepage countdown date:", error);
       });
 
     return () => {

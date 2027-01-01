@@ -1,5 +1,5 @@
 .parent {
-  font-family: "Outfit", sans-serif;
+  font-family: "Outfit Variable", sans-serif;
   color: white;
   padding: 1vh 1vw 1vh 1vw;
   position: sticky;
@@ -13,13 +13,47 @@
   }
 }
 
+.social-icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: clamp(32px, 3vw, 44px);
+  height: clamp(32px, 3vw, 44px);
+
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+
+  background-color: #ce4df0;
+  color: #ffffff;
+
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.social-icon-button svg {
+  width: 55%;
+  height: 55%;
+}
+
+.social-icon-button:hover {
+  transform: scale(1.1);
+  background-color: #b936dc;
+}
+
+.social-icon-button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
 .parent .title {
   display: flex;
   align-items: center;
   gap: 0.5vw;
   font-weight: 600;
   font-size: 1.8vw;
-  font-family: "Outfit", sans-serif;
+  font-family: "Outfit Variable", sans-serif;
   cursor: pointer;
   color: #5c6eea;
 }
@@ -199,7 +233,7 @@
 }
 
 .components .nav-list li {
-  font-family: "Outfit", sans-serif;
+  font-family: "Outfit Variable", sans-serif;
   letter-spacing: 1px;
   font-size: clamp(0.85rem, 1.1vw, 1.25rem);
   font-weight: 500;
@@ -214,7 +248,7 @@
 .leader-login-nav,
 .register {
   position: relative;
-  font-family: "Outfit", sans-serif;
+  font-family: "Outfit Variable", sans-serif;
   font-size: clamp(0.85rem, 1.15vw, 1.3rem);
   font-weight: 600;
   padding: 0.35rem 1rem;
@@ -269,7 +303,7 @@
   display: flex;
   gap: 0.4rem;
   align-items: center;
-  font-family: "Outfit", sans-serif;
+  font-family: "Outfit Variable", sans-serif;
   font-weight: bold;
   font-size: 1.1rem;
   color: #5c6eea;
@@ -284,7 +318,7 @@
 
 .register-mobile,
 .leader-login-mobile {
-  font-family: "Outfit", sans-serif;
+  font-family: "Outfit Variable", sans-serif;
   font-size: 0.9rem;
   font-weight: 600;
   padding: 0.2rem 0.6rem;
@@ -341,7 +375,7 @@
 }
 
 .navbar-open ul li {
-  font-family: "Outfit", sans-serif;
+  font-family: "Outfit Variable", sans-serif;
   font-weight: 500;
   font-size: 1.05rem;
   animation: fadeNav 0.3s ease-in-out forwards;

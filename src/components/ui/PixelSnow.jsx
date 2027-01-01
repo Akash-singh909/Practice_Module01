@@ -1,24 +1,28 @@
-import { useEffect, useRef, useMemo, useCallback } from 'react';
-import {
-    Scene,
-    OrthographicCamera,
-    WebGLRenderer,
-    PlaneGeometry,
-    ShaderMaterial,
-    Mesh,
-    Vector2,
-    Vector3,
-    Color
-} from 'three';
+import { useEffect, useRef } from "react";
 
-const vertexShader = `
+const vertexShader = `#version 300 es
+precision highp float;
+
 void main() {
-  gl_Position = vec4(position, 1.0);
+    vec2 position = vec2(-1.0, -1.0);
+
+    if (gl_VertexID == 1) {
+        position = vec2(3.0, -1.0);
+    }
+
+    if (gl_VertexID == 2) {
+        position = vec2(-1.0, 3.0);
+    }
+
+    gl_Position = vec4(position, 0.0, 1.0);
 }
 `;
 
-const fragmentShader = `
+const fragmentShader = `#version 300 es
 precision mediump float;
+precision highp int;
+
+out vec4 outColor;
 
 uniform float uTime;
 uniform vec2 uResolution;
@@ -152,7 +156,7 @@ void main() {
           float flakeSizeRatio = uFlakeSize / flakeSize;
           float intensity = exp2(-(t + toIntersection) * invDepthFade) *
                            min(1.0, flakeSizeRatio * flakeSizeRatio) * uBrightness;
-          gl_FragColor = vec4(uColor * pow(vec3(intensity), vec3(uGamma)), 1.0);
+          outColor = vec4(uColor * pow(vec3(intensity), vec3(uGamma)), 1.0);
           return;
         }
       }
@@ -165,224 +169,377 @@ void main() {
     pos = mix(pos + ray * nextStep, floor(pos + ray * nextStep + 0.5), sel);
   }
 
-  gl_FragColor = vec4(0.0);
+  outColor = vec4(0.0);
 }
 `;
 
+function compileShader(gl, type, source) {
+  const shader = gl.createShader(type);
+
+  if (!shader) {
+    throw new Error("Unable to create WebGL shader.");
+  }
+
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    const message = gl.getShaderInfoLog(shader);
+    gl.deleteShader(shader);
+    throw new Error(message || "Shader compilation failed.");
+  }
+
+  return shader;
+}
+
+function colorToLinearRgb(color) {
+  const swatch = document.createElement("span");
+  swatch.style.color = String(color || "#ffffff");
+  document.body.appendChild(swatch);
+
+  const computed = window.getComputedStyle(swatch).color;
+  swatch.remove();
+
+  const match = computed.match(/rgba?\(([^)]+)\)/i);
+  if (!match) return [1, 1, 1];
+
+  const values = match[1].match(/[\d.]+/g);
+
+  if (!values || values.length < 3) {
+    return [1, 1, 1];
+  }
+
+  return values.slice(0, 3).map((value) => {
+    const srgb = Math.max(0, Math.min(255, Number(value))) / 255;
+
+    return srgb <= 0.04045
+      ? srgb / 12.92
+      : Math.pow((srgb + 0.055) / 1.055, 2.4);
+  });
+}
+
 export default function PixelSnow({
-    color = '#ffffff',
-    flakeSize = 0.01,
-    minFlakeSize = 1.25,
-    pixelResolution = 200,
-    speed = 1.25,
-    depthFade = 8,
-    farPlane = 20,
-    brightness = 1,
-    gamma = 0.4545,
-    density = 0.3,
-    variant = 'square',
-    direction = 125,
-    className = '',
-    style = {}
+  color = "#ffffff",
+  flakeSize = 0.01,
+  minFlakeSize = 1.25,
+  pixelResolution = 200,
+  speed = 1.25,
+  depthFade = 8,
+  farPlane = 20,
+  brightness = 1,
+  gamma = 0.4545,
+  density = 0.3,
+  variant = "square",
+  direction = 125,
+  className = "",
+  style = {},
 }) {
-    const containerRef = useRef(null);
-    const animationRef = useRef(0);
-    const isVisibleRef = useRef(true);
-    const rendererRef = useRef(null);
-    const materialRef = useRef(null);
-    const resizeTimeoutRef = useRef(null);
+  const containerRef = useRef(null);
+  const applyUniformsRef = useRef(null);
 
-    // Memoize shader variant value
-    const variantValue = useMemo(() => {
-        return variant === 'round' ? 1.0 : variant === 'snowflake' ? 2.0 : 0.0;
-    }, [variant]);
+  const configRef = useRef(null);
 
-    // Memoize color conversion
-    const colorVector = useMemo(() => {
-        const threeColor = new Color(color);
-        return new Vector3(threeColor.r, threeColor.g, threeColor.b);
-    }, [color]);
+  configRef.current = {
+    color,
+    flakeSize,
+    minFlakeSize,
+    pixelResolution,
+    speed,
+    depthFade,
+    farPlane,
+    brightness,
+    gamma,
+    density,
+    variant,
+    direction,
+  };
 
-    const configRef = useRef({
-        flakeSize,
-        minFlakeSize,
-        pixelResolution,
-        speed,
-        depthFade,
-        farPlane,
-        colorVector,
-        brightness,
-        gamma,
-        density,
-        variantValue,
-        direction
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const canvas = document.createElement("canvas");
+
+    canvas.style.display = "block";
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
+    canvas.style.pointerEvents = "none";
+
+    canvas.setAttribute("aria-hidden", "true");
+
+    const gl = canvas.getContext("webgl2", {
+      alpha: true,
+      antialias: false,
+      premultipliedAlpha: false,
+      powerPreference: "high-performance",
+      depth: false,
+      stencil: false,
     });
-    configRef.current = {
-        flakeSize,
-        minFlakeSize,
-        pixelResolution,
-        speed,
-        depthFade,
-        farPlane,
-        colorVector,
-        brightness,
-        gamma,
-        density,
-        variantValue,
-        direction
+
+    if (!gl) {
+      console.warn("PixelSnow: WebGL2 is unavailable.");
+      return;
+    }
+
+    let vertex = null;
+    let fragment = null;
+    let program = null;
+    let vao = null;
+
+    try {
+      vertex = compileShader(gl, gl.VERTEX_SHADER, vertexShader);
+
+      fragment = compileShader(gl, gl.FRAGMENT_SHADER, fragmentShader);
+
+      program = gl.createProgram();
+
+      if (!program) {
+        throw new Error("Unable to create WebGL program.");
+      }
+
+      gl.attachShader(program, vertex);
+      gl.attachShader(program, fragment);
+      gl.linkProgram(program);
+
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        throw new Error(
+          gl.getProgramInfoLog(program) || "WebGL program linking failed.",
+        );
+      }
+
+      vao = gl.createVertexArray();
+
+      if (!vao) {
+        throw new Error("Unable to create WebGL vertex array.");
+      }
+
+      gl.detachShader(program, vertex);
+      gl.detachShader(program, fragment);
+
+      gl.deleteShader(vertex);
+      gl.deleteShader(fragment);
+
+      vertex = null;
+      fragment = null;
+    } catch (error) {
+      if (vertex) gl.deleteShader(vertex);
+      if (fragment) gl.deleteShader(fragment);
+      if (program) gl.deleteProgram(program);
+      if (vao) gl.deleteVertexArray(vao);
+
+      console.error("PixelSnow WebGL2 initialization failed:", error);
+      return;
+    }
+
+    const uniformNames = [
+      "uTime",
+      "uResolution",
+      "uFlakeSize",
+      "uMinFlakeSize",
+      "uPixelResolution",
+      "uSpeed",
+      "uDepthFade",
+      "uFarPlane",
+      "uColor",
+      "uBrightness",
+      "uGamma",
+      "uDensity",
+      "uVariant",
+      "uDirection",
+    ];
+
+    const locations = {};
+
+    uniformNames.forEach((name) => {
+      locations[name] = gl.getUniformLocation(program, name);
+    });
+
+    gl.useProgram(program);
+    gl.bindVertexArray(vao);
+
+    gl.clearColor(0, 0, 0, 0);
+
+    gl.disable(gl.DEPTH_TEST);
+    gl.disable(gl.CULL_FACE);
+
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+    container.appendChild(canvas);
+
+    const applyUniforms = () => {
+      const cfg = configRef.current;
+
+      if (!cfg) return;
+
+      const variantValue =
+        cfg.variant === "round" ? 1.0 : cfg.variant === "snowflake" ? 2.0 : 0.0;
+
+      const rgb = colorToLinearRgb(cfg.color);
+
+      gl.useProgram(program);
+
+      gl.uniform1f(locations.uFlakeSize, cfg.flakeSize);
+      gl.uniform1f(locations.uMinFlakeSize, cfg.minFlakeSize);
+      gl.uniform1f(locations.uPixelResolution, cfg.pixelResolution);
+      gl.uniform1f(locations.uSpeed, cfg.speed);
+      gl.uniform1f(locations.uDepthFade, cfg.depthFade);
+      gl.uniform1f(locations.uFarPlane, cfg.farPlane);
+
+      gl.uniform3f(locations.uColor, rgb[0], rgb[1], rgb[2]);
+
+      gl.uniform1f(locations.uBrightness, cfg.brightness);
+      gl.uniform1f(locations.uGamma, cfg.gamma);
+      gl.uniform1f(locations.uDensity, cfg.density);
+      gl.uniform1f(locations.uVariant, variantValue);
+
+      gl.uniform1f(locations.uDirection, (cfg.direction * Math.PI) / 180);
     };
 
-    // Debounced resize handler
-    const handleResize = useCallback(() => {
-        if (resizeTimeoutRef.current) {
-            clearTimeout(resizeTimeoutRef.current);
-        }
-        resizeTimeoutRef.current = window.setTimeout(() => {
-            const container = containerRef.current;
-            const renderer = rendererRef.current;
-            const material = materialRef.current;
-            if (!container || !renderer || !material) return;
+    applyUniformsRef.current = applyUniforms;
+    applyUniforms();
 
-            const w = container.offsetWidth;
-            const h = container.offsetHeight;
-            renderer.setSize(w, h);
-            material.uniforms.uResolution.value.set(w, h);
-        }, 100);
-    }, []);
+    const resizeCanvas = () => {
+      const width = Math.max(container.clientWidth, 1);
+      const height = Math.max(container.clientHeight, 1);
 
-    // Visibility observer
-    useEffect(() => {
-        const container = containerRef.current;
-        if (!container) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                isVisibleRef.current = entry.isIntersecting;
-            },
-            { threshold: 0 }
-        );
+      const pixelWidth = Math.max(1, Math.round(width * dpr));
+      const pixelHeight = Math.max(1, Math.round(height * dpr));
 
-        observer.observe(container);
-        return () => observer.disconnect();
-    }, []);
+      if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+        canvas.width = pixelWidth;
+        canvas.height = pixelHeight;
+      }
 
-    // Main Three.js setup - only runs once
-    useEffect(() => {
-        const container = containerRef.current;
-        if (!container) return;
+      gl.viewport(0, 0, canvas.width, canvas.height);
 
-        const scene = new Scene();
-        const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
-        const renderer = new WebGLRenderer({
-            antialias: false,
-            alpha: true,
-            premultipliedAlpha: false,
-            powerPreference: 'high-performance',
-            stencil: false,
-            depth: false
-        });
+      gl.useProgram(program);
+      gl.uniform2f(locations.uResolution, width, height);
+    };
 
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.setSize(container.offsetWidth, container.offsetHeight);
-        renderer.setClearColor(0x000000, 0);
-        container.appendChild(renderer.domElement);
-        rendererRef.current = renderer;
+    let active = true;
+    let inViewport = false;
+    let animationId = 0;
 
-        const cfg = configRef.current;
-        const material = new ShaderMaterial({
-            vertexShader,
-            fragmentShader,
-            uniforms: {
-                uTime: { value: 0 },
-                uResolution: { value: new Vector2(container.offsetWidth, container.offsetHeight) },
-                uFlakeSize: { value: cfg.flakeSize },
-                uMinFlakeSize: { value: cfg.minFlakeSize },
-                uPixelResolution: { value: cfg.pixelResolution },
-                uSpeed: { value: cfg.speed },
-                uDepthFade: { value: cfg.depthFade },
-                uFarPlane: { value: cfg.farPlane },
-                uColor: { value: cfg.colorVector.clone() },
-                uBrightness: { value: cfg.brightness },
-                uGamma: { value: cfg.gamma },
-                uDensity: { value: cfg.density },
-                uVariant: { value: cfg.variantValue },
-                uDirection: { value: (cfg.direction * Math.PI) / 180 }
-            },
-            transparent: true
-        });
-        materialRef.current = material;
+    const startTime = performance.now();
 
-        const geometry = new PlaneGeometry(2, 2);
-        scene.add(new Mesh(geometry, material));
+    const renderFrame = (now) => {
+      animationId = 0;
 
-        window.addEventListener('resize', handleResize);
+      if (!active || !inViewport || document.visibilityState === "hidden") {
+        return;
+      }
 
-        const startTime = performance.now();
-        const animate = () => {
-            animationRef.current = requestAnimationFrame(animate);
+      gl.useProgram(program);
+      gl.bindVertexArray(vao);
 
-            // Only render if visible
-            if (isVisibleRef.current) {
-                material.uniforms.uTime.value = (performance.now() - startTime) * 0.001;
-                renderer.render(scene, camera);
-            }
-        };
-        animate();
+      gl.uniform1f(locations.uTime, (now - startTime) * 0.001);
 
-        return () => {
-            cancelAnimationFrame(animationRef.current);
-            window.removeEventListener('resize', handleResize);
-            if (resizeTimeoutRef.current) {
-                clearTimeout(resizeTimeoutRef.current);
-            }
-            if (container.contains(renderer.domElement)) {
-                container.removeChild(renderer.domElement);
-            }
-            renderer.dispose();
-            geometry.dispose();
-            material.dispose();
-            rendererRef.current = null;
-            materialRef.current = null;
-        };
-    }, [handleResize]); // Only recreate scene when handleResize changes
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    // Update material uniforms when props change
-    useEffect(() => {
-        const material = materialRef.current;
-        if (!material) return;
+      animationId = requestAnimationFrame(renderFrame);
+    };
 
-        material.uniforms.uFlakeSize.value = flakeSize;
-        material.uniforms.uMinFlakeSize.value = minFlakeSize;
-        material.uniforms.uPixelResolution.value = pixelResolution;
-        material.uniforms.uSpeed.value = speed;
-        material.uniforms.uDepthFade.value = depthFade;
-        material.uniforms.uFarPlane.value = farPlane;
-        material.uniforms.uBrightness.value = brightness;
-        material.uniforms.uGamma.value = gamma;
-        material.uniforms.uDensity.value = density;
-        material.uniforms.uVariant.value = variantValue;
-        material.uniforms.uDirection.value = (direction * Math.PI) / 180;
-        material.uniforms.uColor.value.copy(colorVector);
-    }, [
-        flakeSize,
-        minFlakeSize,
-        pixelResolution,
-        speed,
-        depthFade,
-        farPlane,
-        brightness,
-        gamma,
-        density,
-        variantValue,
-        direction,
-        colorVector
-    ]);
+    const updateAnimation = () => {
+      const shouldAnimate =
+        active && inViewport && document.visibilityState !== "hidden";
 
-    return (
-        <div
-            ref={containerRef}
-            className={`absolute inset-0 w-full h-full transform-gpu will-change-transform backface-hidden ${className}`}
-            style={style}
-        />
-    );
+      if (shouldAnimate && animationId === 0) {
+        animationId = requestAnimationFrame(renderFrame);
+      } else if (!shouldAnimate && animationId !== 0) {
+        cancelAnimationFrame(animationId);
+        animationId = 0;
+      }
+    };
+
+    let intersectionObserver = null;
+    let resizeObserver = null;
+
+    if (typeof IntersectionObserver !== "undefined") {
+      intersectionObserver = new IntersectionObserver(
+        ([entry]) => {
+          inViewport = entry.isIntersecting;
+          updateAnimation();
+        },
+        {
+          threshold: 0,
+        },
+      );
+
+      intersectionObserver.observe(container);
+    } else {
+      inViewport = true;
+    }
+
+    if (typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(resizeCanvas);
+      resizeObserver.observe(container);
+    }
+
+    const handleVisibilityChange = () => {
+      updateAnimation();
+    };
+
+    window.addEventListener("resize", resizeCanvas, {
+      passive: true,
+    });
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    resizeCanvas();
+    updateAnimation();
+
+    return () => {
+      active = false;
+
+      if (animationId !== 0) {
+        cancelAnimationFrame(animationId);
+      }
+
+      window.removeEventListener("resize", resizeCanvas);
+
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+
+      intersectionObserver?.disconnect();
+      resizeObserver?.disconnect();
+
+      if (canvas.parentNode === container) {
+        container.removeChild(canvas);
+      }
+
+      gl.bindVertexArray(null);
+      gl.deleteVertexArray(vao);
+      gl.deleteProgram(program);
+
+      applyUniformsRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    applyUniformsRef.current?.();
+  }, [
+    color,
+    flakeSize,
+    minFlakeSize,
+    pixelResolution,
+    speed,
+    depthFade,
+    farPlane,
+    brightness,
+    gamma,
+    density,
+    variant,
+    direction,
+  ]);
+
+  return (
+    <div
+      ref={containerRef}
+      className={`absolute inset-0 w-full h-full transform-gpu will-change-transform backface-hidden ${className}`}
+      style={style}
+    />
+  );
 }

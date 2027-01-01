@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import "./guidelines.css";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import PageWrapper from "../ui/PageWrapper";
 import NeonIcon from "../ui/NeonIcon";
 
@@ -92,7 +92,7 @@ const Guidelines = () => {
     <PageWrapper className="pt-24 pb-12 min-h-screen">
       <div className="w-full max-w-7xl mx-auto px-4 md:px-8">
         {/* Page Heading */}
-        <motion.div
+        <m.div
           initial={{ y: -40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.7 }}
@@ -110,7 +110,7 @@ const Guidelines = () => {
             Please read all the guidelines carefully before participating in
             CodeBug Hackathon.
           </p>
-        </motion.div>
+        </m.div>
 
         {/* Loading */}
         {loading && (
@@ -133,7 +133,7 @@ const Guidelines = () => {
 
         {/* Guidelines Cards */}
         {!loading && !error && guidelinesData.length > 0 && (
-          <motion.div
+          <m.div
             variants={containerVariants}
             initial="hidden"
             animate="visible"
@@ -147,7 +147,7 @@ const Guidelines = () => {
                   : [];
 
               return (
-                <motion.div
+                <m.div
                   key={section._id || index}
                   variants={cardVariants}
                   whileHover={{ y: -6 }}
@@ -181,10 +181,10 @@ const Guidelines = () => {
                       </li>
                     ))}
                   </ul>
-                </motion.div>
+                </m.div>
               );
             })}
-          </motion.div>
+          </m.div>
         )}
       </div>
     </PageWrapper>

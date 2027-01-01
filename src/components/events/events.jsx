@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import "./events.css";
 import ReactGA from "react-ga";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import PageWrapper from "../ui/PageWrapper";
 
 import { API_BASE_URL as API_URL } from "../../config/api";
@@ -106,7 +106,7 @@ const Events = () => {
     <PageWrapper className="pt-24 pb-12 flex flex-col items-center justify-start min-h-screen">
       <div className="w-full max-w-6xl mx-auto px-4 md:px-8 flex flex-col gap-12">
         {/* Heading */}
-        <motion.div
+        <m.div
           initial={{ y: -30, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.7 }}
@@ -124,7 +124,7 @@ const Events = () => {
             Explore the different stages of CodeBug Hackathon and follow your
             journey throughout the event.
           </p>
-        </motion.div>
+        </m.div>
 
         {/* Loading */}
         {loading && (
@@ -151,7 +151,7 @@ const Events = () => {
             <div className="w-full max-w-4xl mx-auto">
               <div className="flex flex-wrap justify-between gap-2 mb-5 relative z-10">
                 {eventsData.map((event, index) => (
-                  <motion.button
+                  <m.button
                     key={event._id || index}
                     onClick={() => handleStage(index)}
                     whileHover={{ scale: 1.08 }}
@@ -163,13 +163,13 @@ const Events = () => {
                     }`}
                   >
                     Stage {index + 1}
-                  </motion.button>
+                  </m.button>
                 ))}
               </div>
 
               {/* Progress Bar */}
               <div className="h-2 bg-white/10 rounded-full overflow-hidden ring-1 ring-[#5c6eea]/30">
-                <motion.div
+                <m.div
                   className="h-full bg-gradient-to-r from-[#5c6eea] to-[#ce4df0]"
                   animate={{ width: progressWidth }}
                   transition={{ duration: 0.5 }}
@@ -185,7 +185,7 @@ const Events = () => {
             <div className="w-full min-h-[350px]">
               <AnimatePresence mode="wait">
                 {activeEvent && (
-                  <motion.div
+                  <m.div
                     key={activeEvent._id || activeIndex}
                     initial={{ opacity: 0, x: 30 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -250,7 +250,7 @@ const Events = () => {
                         Next →
                       </button>
                     </div>
-                  </motion.div>
+                  </m.div>
                 )}
               </AnimatePresence>
             </div>

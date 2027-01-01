@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 
 import { API_BASE_URL as API_BASE } from "../../config/api";
 import { useNavigate } from "react-router-dom";
 
 const Notification = ({ message, type, onClose }) => (
-  <motion.div
+  <m.div
     initial={{ opacity: 0, y: -50, scale: 0.9 }}
     animate={{ opacity: 1, y: 0, scale: 1 }}
     exit={{ opacity: 0, y: -50, scale: 0.9 }}
@@ -36,11 +36,11 @@ const Notification = ({ message, type, onClose }) => (
         <line x1="6" y1="6" x2="18" y2="18"></line>
       </svg>
     </button>
-  </motion.div>
+  </m.div>
 );
 
 const SuccessView = ({ onHome }) => (
-  <motion.div
+  <m.div
     initial={{ opacity: 0, scale: 0.8 }}
     animate={{ opacity: 1, scale: 1 }}
     className="flex flex-col items-center justify-center text-center p-8"
@@ -71,7 +71,7 @@ const SuccessView = ({ onHome }) => (
     >
       Back to Home
     </button>
-  </motion.div>
+  </m.div>
 );
 
 const InputField = ({
@@ -419,7 +419,7 @@ const Register = () => {
                 Step {step} of 3
               </p>
               <div className="w-64 h-4 bg-[#0b0b1e] border-2 border-white mx-auto mt-4 relative">
-                <motion.div
+                <m.div
                   className="h-full bg-[#ce4df0]"
                   initial={{ width: "33%" }}
                   animate={{ width: `${(step / 3) * 100}%` }}
@@ -430,7 +430,7 @@ const Register = () => {
           )}
         </div>
 
-        <motion.div
+        <m.div
           className="bg-[#0b0b1e] border-4 border-white p-8 md:p-12 shadow-[8px_8px_0_#5c6eea] relative overflow-hidden"
           initial={{ y: 50, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -462,7 +462,7 @@ const Register = () => {
             <>
               <AnimatePresence custom={direction} mode="wait">
                 {step === 1 && (
-                  <motion.div
+                  <m.div
                     key="step1"
                     custom={direction}
                     variants={variants}
@@ -511,11 +511,11 @@ const Register = () => {
                         placeholder="Enter email address"
                       />
                     </div>
-                  </motion.div>
+                  </m.div>
                 )}
 
                 {step === 2 && (
-                  <motion.div
+                  <m.div
                     key="step2"
                     custom={direction}
                     variants={variants}
@@ -628,11 +628,11 @@ const Register = () => {
                         </div>
                       </div>
                     </div>
-                  </motion.div>
+                  </m.div>
                 )}
 
                 {step === 3 && (
-                  <motion.div
+                  <m.div
                     key="step3"
                     custom={direction}
                     variants={variants}
@@ -679,7 +679,7 @@ const Register = () => {
                         )}
                       </div>
                     </div>
-                  </motion.div>
+                  </m.div>
                 )}
               </AnimatePresence>
 
@@ -710,7 +710,7 @@ const Register = () => {
               </div>
             </>
           )}
-        </motion.div>
+        </m.div>
       </div>
     </div>
   );

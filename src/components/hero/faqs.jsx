@@ -2,22 +2,27 @@ import React, { useState, useEffect } from "react";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import "./faqs.css";
 import ReactGA from "react-ga";
-import { API_BASE_URL } from "../../config/api";
+import { fetchWebsiteSection } from "../../services/websiteDataApi";
 
 const Faqs = () => {
   const [items, setItems] = useState([]);
 
   useEffect(() => {
-    fetch(`${API_BASE_URL}/website-data/section/get-all`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ section: "faqs" }),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success) setItems(data.data);
+    let cancelled = false;
+
+    fetchWebsiteSection("faqs")
+      .then((items) => {
+        if (!cancelled) setItems(items);
       })
-      .catch((err) => console.error(err));
+      .catch((error) => {
+        if (!cancelled) {
+          console.error("Unable to load FAQs:", error);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleArrow = (element) => {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import PageWrapper from "../ui/PageWrapper";
 import { getTeamDashboard, logoutLeader } from "../../services/leaderAuthApi";
 import ChangePassword from "./ChangePassword";
@@ -68,25 +68,41 @@ const InfoTile = ({ label, children, wide = false }) => (
   </div>
 );
 
-
-const TeamEditModal = ({ members, onClose, onSave, saving, error, deadline }) => {
+const TeamEditModal = ({
+  members,
+  onClose,
+  onSave,
+  saving,
+  error,
+  deadline,
+}) => {
   const [mode, setMode] = useState("correct");
   const [memberKey, setMemberKey] = useState("member2");
   const [form, setForm] = useState({ name: "", email: "", phone: "" });
 
   const options = [
-    { key: "leader", label: "Team Leader", member: members.find((m) => m.is_leader) },
-    ...members.filter((m) => !m.is_leader).map((m, index) => ({
-      key: `member${index + 2}`,
-      label: m.role,
-      member: m,
-    })),
+    {
+      key: "leader",
+      label: "Team Leader",
+      member: members.find((m) => m.is_leader),
+    },
+    ...members
+      .filter((m) => !m.is_leader)
+      .map((m, index) => ({
+        key: `member${index + 2}`,
+        label: m.role,
+        member: m,
+      })),
   ];
-  const availableOptions = mode === "replace" ? options.filter((item) => item.key !== "leader") : options;
+  const availableOptions =
+    mode === "replace"
+      ? options.filter((item) => item.key !== "leader")
+      : options;
 
   useEffect(() => {
     const first = availableOptions[0];
-    const selected = availableOptions.find((item) => item.key === memberKey) || first;
+    const selected =
+      availableOptions.find((item) => item.key === memberKey) || first;
     if (selected) {
       if (selected.key !== memberKey) setMemberKey(selected.key);
       setForm({
@@ -102,11 +118,12 @@ const TeamEditModal = ({ members, onClose, onSave, saving, error, deadline }) =>
   const handleMemberChange = (key) => {
     const selected = availableOptions.find((item) => item.key === key);
     setMemberKey(key);
-    if (selected) setForm({
-      name: selected.member?.name || "",
-      email: selected.member?.email || "",
-      phone: selected.member?.phone || "",
-    });
+    if (selected)
+      setForm({
+        name: selected.member?.name || "",
+        email: selected.member?.email || "",
+        phone: selected.member?.phone || "",
+      });
   };
 
   const submit = (event) => {
@@ -115,54 +132,160 @@ const TeamEditModal = ({ members, onClose, onSave, saving, error, deadline }) =>
   };
 
   return (
-    <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="team-edit-title">
+    <div
+      className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="team-edit-title"
+    >
       <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-[#0b0b1e] border-2 border-[#5c6eea] shadow-[5px_5px_0_#ce4df0] p-5 md:p-7">
         <div className="flex items-start justify-between gap-4 mb-5">
           <div>
-            <p className="text-[#a9e93f] text-xs uppercase tracking-[0.2em]">Team registration</p>
-            <h2 id="team-edit-title" className="text-white text-2xl font-['Outfit'] mt-1">Manage Team Members</h2>
-            <p className="text-white/60 text-sm mt-1">Exactly four registered members must be maintained.</p>
+            <p className="text-[#a9e93f] text-xs uppercase tracking-[0.2em]">
+              Team registration
+            </p>
+            <h2
+              id="team-edit-title"
+              className="text-white text-2xl font-['Outfit'] mt-1"
+            >
+              Manage Team Members
+            </h2>
+            <p className="text-white/60 text-sm mt-1">
+              Exactly four registered members must be maintained.
+            </p>
           </div>
-          <button type="button" onClick={onClose} className="text-white/70 hover:text-white text-2xl" aria-label="Close">×</button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-white/70 hover:text-white text-2xl"
+            aria-label="Close"
+          >
+            ×
+          </button>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
-          <button type="button" onClick={() => setMode("correct")} className={`border p-3 text-left ${mode === "correct" ? "border-[#a9e93f] text-[#a9e93f] bg-[#a9e93f]/10" : "border-white/20 text-white"}`}>
-            <span className="block font-semibold">Correct Member Information</span>
-            <span className="block text-xs opacity-70 mt-1">Edit a registered member's details.</span>
+          <button
+            type="button"
+            onClick={() => setMode("correct")}
+            className={`border p-3 text-left ${mode === "correct" ? "border-[#a9e93f] text-[#a9e93f] bg-[#a9e93f]/10" : "border-white/20 text-white"}`}
+          >
+            <span className="block font-semibold">
+              Correct Member Information
+            </span>
+            <span className="block text-xs opacity-70 mt-1">
+              Edit a registered member's details.
+            </span>
           </button>
-          <button type="button" onClick={() => setMode("replace")} className={`border p-3 text-left ${mode === "replace" ? "border-[#a9e93f] text-[#a9e93f] bg-[#a9e93f]/10" : "border-white/20 text-white"}`}>
+          <button
+            type="button"
+            onClick={() => setMode("replace")}
+            className={`border p-3 text-left ${mode === "replace" ? "border-[#a9e93f] text-[#a9e93f] bg-[#a9e93f]/10" : "border-white/20 text-white"}`}
+          >
             <span className="block font-semibold">Replace Team Member</span>
-            <span className="block text-xs opacity-70 mt-1">Replace one member without changing team size.</span>
+            <span className="block text-xs opacity-70 mt-1">
+              Replace one member without changing team size.
+            </span>
           </button>
         </div>
 
         <form onSubmit={submit} className="flex flex-col gap-4">
           <label className="text-white/80 text-sm">
             {mode === "replace" ? "Select member to replace" : "Select member"}
-            <select value={memberKey} onChange={(event) => handleMemberChange(event.target.value)} className="mt-1 block w-full bg-black border border-[#5c6eea] text-white p-3">
-              {availableOptions.map((option) => <option key={option.key} value={option.key}>{option.label} — {option.member?.name || "Unnamed"}</option>)}
+            <select
+              value={memberKey}
+              onChange={(event) => handleMemberChange(event.target.value)}
+              className="mt-1 block w-full bg-black border border-[#5c6eea] text-white p-3"
+            >
+              {availableOptions.map((option) => (
+                <option key={option.key} value={option.key}>
+                  {option.label} — {option.member?.name || "Unnamed"}
+                </option>
+              ))}
             </select>
           </label>
           <label className="text-white/80 text-sm">
             Full name
-            <input required maxLength={100} value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} className="mt-1 block w-full bg-black border border-[#5c6eea] text-white p-3" />
+            <input
+              required
+              maxLength={100}
+              value={form.name}
+              onChange={(event) =>
+                setForm((current) => ({ ...current, name: event.target.value }))
+              }
+              className="mt-1 block w-full bg-black border border-[#5c6eea] text-white p-3"
+            />
           </label>
           <label className="text-white/80 text-sm">
             Email address
-            <input required type="email" maxLength={254} value={form.email} onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} className="mt-1 block w-full bg-black border border-[#5c6eea] text-white p-3" />
+            <input
+              required
+              type="email"
+              maxLength={254}
+              value={form.email}
+              onChange={(event) =>
+                setForm((current) => ({
+                  ...current,
+                  email: event.target.value,
+                }))
+              }
+              className="mt-1 block w-full bg-black border border-[#5c6eea] text-white p-3"
+            />
           </label>
           <label className="text-white/80 text-sm">
             Contact number
-            <input required type="tel" maxLength={20} value={form.phone} onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))} className="mt-1 block w-full bg-black border border-[#5c6eea] text-white p-3" />
+            <input
+              required
+              type="tel"
+              maxLength={20}
+              value={form.phone}
+              onChange={(event) =>
+                setForm((current) => ({
+                  ...current,
+                  phone: event.target.value,
+                }))
+              }
+              className="mt-1 block w-full bg-black border border-[#5c6eea] text-white p-3"
+            />
           </label>
-          {mode === "replace" && <p className="text-amber-200 text-xs border border-amber-500/40 bg-amber-500/10 p-3">The selected member will be replaced in the same team slot. The team will remain at exactly four members.</p>}
-          {error && <p role="alert" className="text-red-300 text-sm">{error}</p>}
+          {mode === "replace" && (
+            <p className="text-amber-200 text-xs border border-amber-500/40 bg-amber-500/10 p-3">
+              The selected member will be replaced in the same team slot. The
+              team will remain at exactly four members.
+            </p>
+          )}
+          {error && (
+            <p role="alert" className="text-red-300 text-sm">
+              {error}
+            </p>
+          )}
           <div className="flex flex-wrap justify-end gap-3 pt-2">
-            <button type="button" onClick={onClose} className="border border-white/30 text-white px-5 py-2">Cancel</button>
-            <button type="submit" disabled={saving} className="bg-[#a9e93f] text-black font-semibold px-5 py-2 disabled:opacity-60">{saving ? "SAVING..." : mode === "replace" ? "CONFIRM REPLACEMENT" : "SAVE CHANGES"}</button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="border border-white/30 text-white px-5 py-2"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="bg-[#a9e93f] text-black font-semibold px-5 py-2 disabled:opacity-60"
+            >
+              {saving
+                ? "SAVING..."
+                : mode === "replace"
+                  ? "CONFIRM REPLACEMENT"
+                  : "SAVE CHANGES"}
+            </button>
           </div>
-          <p className="text-white/40 text-xs">Registration editing closes automatically at the configured deadline{deadline ? ` (${new Date(deadline).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST)` : ""}.</p>
+          <p className="text-white/40 text-xs">
+            Registration editing closes automatically at the configured deadline
+            {deadline
+              ? ` (${new Date(deadline).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST)`
+              : ""}
+            .
+          </p>
         </form>
       </div>
     </div>
@@ -295,7 +418,7 @@ const Dashboard = () => {
     <PageWrapper className="pt-24 pb-16 min-h-screen">
       <div className="w-full max-w-6xl mx-auto px-4 md:px-8 flex flex-col gap-12">
         {/* ---------- Header ---------- */}
-        <motion.header
+        <m.header
           initial={{ y: -20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           className="flex flex-col md:flex-row md:items-end md:justify-between gap-6"
@@ -321,7 +444,7 @@ const Dashboard = () => {
           >
             {signingOut ? "Signing out…" : "Sign out"}
           </button>
-        </motion.header>
+        </m.header>
 
         {/* ---------- 5.1 Team information ---------- */}
         <section
@@ -392,14 +515,20 @@ const Dashboard = () => {
               {team.registration_editing?.enabled && members.length === 4 ? (
                 <button
                   type="button"
-                  onClick={() => { setEditError(""); setEditOpen(true); }}
+                  onClick={() => {
+                    setEditError("");
+                    setEditOpen(true);
+                  }}
                   className="border border-[#a9e93f] text-[#a9e93f] px-4 py-2 text-xs font-['Outfit'] uppercase tracking-wider hover:bg-[#a9e93f] hover:text-black transition-colors"
                 >
                   Edit Team
                 </button>
               ) : (
                 <span
-                  title={team.registration_editing?.reason || "Team editing is locked."}
+                  title={
+                    team.registration_editing?.reason ||
+                    "Team editing is locked."
+                  }
                   className="border border-white/20 text-white/50 px-4 py-2 text-xs font-['Outfit'] uppercase tracking-wider cursor-not-allowed"
                 >
                   Team Locked
@@ -409,7 +538,8 @@ const Dashboard = () => {
           </div>
           {!team.registration_editing?.enabled && (
             <p className="text-white/50 text-sm font-['Outfit']" role="status">
-              {team.registration_editing?.reason || "Team information is locked."}
+              {team.registration_editing?.reason ||
+                "Team information is locked."}
             </p>
           )}
 

@@ -1,21 +1,26 @@
 import React, { useState, useEffect } from "react";
 import "./convener.css";
-import { API_BASE_URL } from "../../config/api";
+import { fetchWebsiteSection } from "../../services/websiteDataApi";
 
 const Coordinators = () => {
   const [items, setItems] = useState([]);
 
   useEffect(() => {
-    fetch(`${API_BASE_URL}/website-data/section/get-all`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ section: "developers" }),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success) setItems(data.data);
+    let cancelled = false;
+
+    fetchWebsiteSection("developers")
+      .then((items) => {
+        if (!cancelled) setItems(items);
       })
-      .catch((err) => console.error(err));
+      .catch((error) => {
+        if (!cancelled) {
+          console.error("Unable to load developers:", error);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (

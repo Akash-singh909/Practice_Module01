@@ -23,7 +23,7 @@
   font-size: 1vw;
   color: slategrey;
   font-weight: 400;
-  font-family: "Outfit", sans-serif;
+  font-family: "Outfit Variable", sans-serif;
 
   @media all and (max-width: 768px) and (max-height: 1024px) and (orientation: portrait) {
     font-size: 2vw;

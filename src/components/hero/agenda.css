@@ -56,7 +56,7 @@
 .agenda .title2 .title-name {
   font-size: 3vw;
   margin-left: 0;
-  font-family: "Outfit", sans-serif;
+  font-family: "Outfit Variable", sans-serif;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -109,7 +109,7 @@
   padding: 3vh 3vw;
   border: 4px solid #5c6eea;
   box-shadow: 4px 4px 0 #ce4df0;
-  font-family: "Outfit", sans-serif;
+  font-family: "Outfit Variable", sans-serif;
   font-size: 1.5vw;
   font-weight: 600;
   position: relative;
@@ -221,7 +221,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  font-family: "Outfit", sans-serif;
+  font-family: "Outfit Variable", sans-serif;
   text-transform: uppercase;
   letter-spacing: 2px;
   font-size: 4vw;
@@ -248,7 +248,7 @@
   border-right: 4px solid #5c6eea;
   border-bottom: 4px solid #5c6eea;
   box-shadow: 4px 4px 0 #ce4df0;
-  font-family: "Outfit", sans-serif;
+  font-family: "Outfit Variable", sans-serif;
   font-size: 1.3vw;
   font-weight: 600;
   position: relative;
@@ -271,7 +271,7 @@
   z-index: -1;
   background-size: cover;
   background-position: center;
-  background-image: url("/images/bg11.webp");
+  background-image: url("/images/bg11-optimized.webp");
 }
 
 .agendaScrollAnimateRight {

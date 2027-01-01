@@ -68,3 +68,20 @@ desktop.ini
 *.sln
 *.sw?
 *.local
+# Bundle analysis reports
+stats.html
+
+@"
+
+# Local-only optimization artifacts
+/optimize_background_batch.py
+/optimize_images.py
+/optimize_spaceship.py
+/PixelSnow.three-backup.jsx
+/stats.html
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+"@ | Add-Content .gitignore

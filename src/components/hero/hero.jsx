@@ -3,9 +3,10 @@ import React, { useEffect, useState, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
 import ReactGA from "react-ga";
 import KeyboardDoubleArrowRightSharpIcon from "@mui/icons-material/KeyboardDoubleArrowRightSharp";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { m, useScroll, useTransform } from "framer-motion";
 import VanillaTilt from "vanilla-tilt";
 import Footer from "../footer/footer.jsx";
+import { fetchWebsiteData } from "../../services/websiteDataApi";
 import { ReactComponent as Calender } from "../../assets/calender.svg";
 import { ReactComponent as Info } from "../../assets/info.svg";
 import { ReactComponent as Location } from "../../assets/location.svg";
@@ -32,22 +33,28 @@ const Hero = () => {
   });
 
   useEffect(() => {
-    fetch(`${API_BASE_URL}/website-data/get`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-    })
-      .then((res) => res.json())
+    let cancelled = false;
+
+    fetchWebsiteData()
       .then((data) => {
-        if (data.success && data.data) {
-          setWebsiteInfo({
-            title: data.data.title || "CODEBUG Hackathon",
-            short_details:
-              data.data.short_details ||
-              "Inter-College 16 hour Hackathon showcasing innovative solutions and tech talents from across the country",
-          });
-        }
+        if (cancelled) return;
+
+        setWebsiteInfo({
+          title: data.title || "CODEBUG Hackathon",
+          short_details:
+            data.short_details ||
+            "Inter-College 16 hour Hackathon showcasing innovative solutions and tech talents from across the country",
+        });
       })
-      .catch((err) => console.error(err));
+      .catch((error) => {
+        if (!cancelled) {
+          console.error("Unable to load website information:", error);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -182,59 +189,32 @@ const Hero = () => {
           src="/gifs/rabbit.gif"
           alt="Pixel Rabbit"
           loading="lazy"
-          className="hidden md:block absolute md:top-[8%] md:left-[25%] md:w-[150px] z-20 pointer-events-none image-pixelated scale-x-[-1]"
+          className="hidden md:block absolute md:top-[-1%] md:left-[25%] md:w-[150px] z-20 pointer-events-none image-pixelated scale-x-[-1]"
         />
-
-        <div
-          className="tag-hero-mobile"
-          style={{ opacity: 0, pointerEvents: "none" }}
-        >
-          <img
-            src="/images/codebug.jpg"
-            alt="codebug logo"
-            width="40vw"
-            className="hero-srm-logo"
-            loading="lazy"
-          />
-          <div className="tag">
-            <div></div>
-            Sahyog College
-          </div>
-          <img
-            src="/images/sayog.png"
-            alt="sahyog logo"
-            width="60vw"
-            className="hero-srmvec-logo"
-            loading="lazy"
-          />
-        </div>
 
         {/* ----------------------- Page 1 ------------------------- */}
         <section className="column relative z-10">
           <div className="left_side">
-            <motion.div
-              style={{ y: y1 }}
-              className="curve absolute z-[-1]"
-            ></motion.div>
+            <m.div style={{ y: y1 }} className="curve absolute z-[-1]"></m.div>
 
-            <motion.div
+            <m.div
               initial="hidden"
               animate="visible"
               variants={containerVariants}
               className="title1"
             >
-              <motion.span variants={itemVariants} className="hackathon">
+              <m.span variants={itemVariants} className="hackathon">
                 {websiteInfo.title}
-              </motion.span>
+              </m.span>
               <br />
-              <motion.p
+              <m.p
                 variants={itemVariants}
                 className="description"
                 dangerouslySetInnerHTML={{ __html: websiteInfo.short_details }}
               />
-            </motion.div>
+            </m.div>
 
-            <motion.div
+            <m.div
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               whileHover={{ scale: 1.05 }}
@@ -269,13 +249,13 @@ const Hero = () => {
                   <KeyboardDoubleArrowRightSharpIcon style={{ fontSize: 35 }} />
                 </div>
               )}
-            </motion.div>
+            </m.div>
 
             {/* Countdown Component */}
             <CountdownTimer />
           </div>
 
-          <motion.div
+          <m.div
             variants={containerVariants}
             initial="hidden"
             animate="visible"
@@ -283,7 +263,7 @@ const Hero = () => {
           >
             {/* -------------------------- Column 1 * ---------------------------------- */}
 
-            <motion.div
+            <m.div
               variants={itemVariants}
               whileHover={{ scale: 1.02, y: -5 }}
               className="col1"
@@ -319,10 +299,10 @@ const Hero = () => {
               >
                 Events <ArrowRightWhite className="arrow-right-icon" />
               </p>
-            </motion.div>
+            </m.div>
 
             {/* -------------------------- Column 2 * ---------------------------------- */}
-            <motion.div
+            <m.div
               variants={itemVariants}
               whileHover={{ scale: 1.02, y: -5 }}
               className="col2"
@@ -354,9 +334,9 @@ const Hero = () => {
                 Judge Panel
                 <ArrowRightWhite className="arrow-right-icon" />
               </p>
-            </motion.div>
+            </m.div>
             {/* -------------------------- Column 3 * ---------------------------------- */}
-            <motion.div
+            <m.div
               variants={itemVariants}
               whileHover={{ scale: 1.02, y: -5 }}
               className="col3"
@@ -376,9 +356,9 @@ const Hero = () => {
                 View Set 1 &amp; Set 2{" "}
                 <ArrowRightBlack className="arrow-right-icon" />
               </p>
-            </motion.div>
+            </m.div>
             {/* -------------------------- Column 4  ---------------------------------- */}
-            <motion.div
+            <m.div
               variants={itemVariants}
               whileHover={{ scale: 1.02, y: -5 }}
               className="col4"
@@ -397,11 +377,11 @@ const Hero = () => {
                 </p>
                 <div className="round"></div>
               </div>
-            </motion.div>
+            </m.div>
             {/* -------------------------- Column 5  ---------------------------------- */}
             <div className="col5 "></div>
             {/* -------------------------- Column 6  ---------------------------------- */}
-            <motion.div
+            <m.div
               variants={itemVariants}
               whileHover={{ scale: 1.02, y: -5 }}
               className="col6"
@@ -415,8 +395,8 @@ const Hero = () => {
                 <p className="text15">Cultural Committee</p>
                 <div className="round2"></div>
               </div>
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         </section>
         {/* -------------------------- Page 2 -------------------------- */}
       </div>

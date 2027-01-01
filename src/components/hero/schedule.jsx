@@ -1,25 +1,27 @@
 import "./schedule.css";
 import React, { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { API_BASE_URL } from "../../config/api";
+import { m, useScroll, useTransform } from "framer-motion";
+import { fetchWebsiteSection } from "../../services/websiteDataApi";
 
 const Schedule = () => {
   const [scheduleItems, setScheduleItems] = React.useState([]);
 
   React.useEffect(() => {
-    fetch(`${API_BASE_URL}/website-data/section/get-all`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ section: "schedule" }),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success) {
-          // Sort by date if needed, or rely on backend order
-          setScheduleItems(data.data);
-        }
+    let cancelled = false;
+
+    fetchWebsiteSection("schedule")
+      .then((items) => {
+        if (!cancelled) setScheduleItems(items);
       })
-      .catch((err) => console.error(err));
+      .catch((error) => {
+        if (!cancelled) {
+          console.error("Unable to load schedule:", error);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const desktopRef = useRef(null);
@@ -56,13 +58,13 @@ const Schedule = () => {
             <div className="timeline-track" />
 
             {/* Animated Progress Line */}
-            <motion.div
+            <m.div
               className="timeline-progress"
               style={{ scaleY: desktopLineScale }}
             />
 
             {scheduleItems.map((item, index) => (
-              <motion.div
+              <m.div
                 key={item._id}
                 initial={{ opacity: 0, x: index % 2 === 0 ? -100 : 100 }}
                 whileInView={{ opacity: 1, x: 0 }}
@@ -83,7 +85,7 @@ const Schedule = () => {
                   dangerouslySetInnerHTML={{ __html: item.details }}
                 />
                 <span className="circle"></span>
-              </motion.div>
+              </m.div>
             ))}
           </div>
         </div>
@@ -99,13 +101,13 @@ const Schedule = () => {
             <div className="timeline-track-mobile" />
 
             {/* Animated Progress Line Mobile */}
-            <motion.div
+            <m.div
               className="timeline-progress-mobile"
               style={{ scaleY: mobileLineScale }}
             />
 
             {scheduleItems.map((item) => (
-              <motion.div
+              <m.div
                 key={item._id}
                 initial={{ opacity: 0, y: 50 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -122,7 +124,7 @@ const Schedule = () => {
                   dangerouslySetInnerHTML={{ __html: item.details }}
                 />
                 <span className="circle-mobile"></span>
-              </motion.div>
+              </m.div>
             ))}
           </div>
         </div>

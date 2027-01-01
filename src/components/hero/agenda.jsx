@@ -1,22 +1,27 @@
 import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import "./agenda.css";
-import { API_BASE_URL } from "../../config/api";
+import { fetchWebsiteSection } from "../../services/websiteDataApi";
 
 const Agenda = () => {
   const [items, setItems] = useState([]);
 
   useEffect(() => {
-    fetch(`${API_BASE_URL}/website-data/section/get-all`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ section: "agenda" }),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success) setItems(data.data);
+    let cancelled = false;
+
+    fetchWebsiteSection("agenda")
+      .then((items) => {
+        if (!cancelled) setItems(items);
       })
-      .catch((err) => console.error(err));
+      .catch((error) => {
+        if (!cancelled) {
+          console.error("Unable to load agenda:", error);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const containerVariants = {
@@ -57,7 +62,7 @@ const Agenda = () => {
             className="hidden md:block absolute md:top-10 md:right-10 md:w-36 z-20 pointer-events-none image-pixelated scale-x-[-1]"
           />
 
-          <motion.div
+          <m.div
             className="agenda-cards-row"
             variants={containerVariants}
             initial="hidden"
@@ -65,7 +70,7 @@ const Agenda = () => {
             viewport={{ once: true, amount: 0.2 }}
           >
             {items.map((item) => (
-              <motion.div
+              <m.div
                 key={item._id}
                 className="agenda-card"
                 variants={cardVariants}
@@ -76,9 +81,9 @@ const Agenda = () => {
                   className="agenda-card-text"
                   dangerouslySetInnerHTML={{ __html: item.details }}
                 />
-              </motion.div>
+              </m.div>
             ))}
-          </motion.div>
+          </m.div>
         </div>
       </div>
     </React.Fragment>

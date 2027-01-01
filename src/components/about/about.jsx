@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import ReactGA from "react-ga";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import PageWrapper from "../ui/PageWrapper";
 import NeonIcon from "../ui/NeonIcon";
 import "./about.css";
@@ -8,7 +8,11 @@ import "./about.css";
 import { API_BASE_URL as API_URL } from "../../config/api";
 
 const Wrapper = ({ embedded, children }) =>
-  embedded ? <>{children}</> : <PageWrapper className="pt-24 pb-12 min-h-screen">{children}</PageWrapper>;
+  embedded ? (
+    <>{children}</>
+  ) : (
+    <PageWrapper className="pt-24 pb-12 min-h-screen">{children}</PageWrapper>
+  );
 
 const About = ({ embedded = false }) => {
   const HeadingTag = embedded ? "h2" : "h1";
@@ -58,21 +62,23 @@ const About = ({ embedded = false }) => {
         className={`w-full max-w-7xl mx-auto px-4 md:px-8 ${embedded ? "space-y-12" : "space-y-20"}`}
       >
         {/* Header Section */}
-        <motion.div
+        <m.div
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
           variants={fadeIn}
           className="text-center space-y-4"
         >
-          <HeadingTag className={`${embedded ? "text-3xl md:text-5xl" : "text-4xl md:text-6xl"} text-[#ce4df0] font-['Outfit']`}>
+          <HeadingTag
+            className={`${embedded ? "text-3xl md:text-5xl" : "text-4xl md:text-6xl"} text-[#ce4df0] font-['Outfit']`}
+          >
             WHO WE ARE
           </HeadingTag>
           <div className="w-24 h-1 bg-[#a9e93f] mx-auto mt-6" />
-        </motion.div>
+        </m.div>
 
         {/* Content Grid */}
-        <motion.div className="grid grid-cols-1 gap-16 md:gap-24">
+        <m.div className="grid grid-cols-1 gap-16 md:gap-24">
           {loading && (
             <div className="text-center text-white font-['Outfit'] animate-pulse">
               Loading content...
@@ -90,7 +96,7 @@ const About = ({ embedded = false }) => {
               const isEven = index % 2 === 0;
 
               return (
-                <motion.div key={item._id} className="relative group">
+                <m.div key={item._id} className="relative group">
                   <div
                     className={`absolute -inset-1 bg-gradient-to-${isEven ? "r" : "l"} from-[#ce4df0] to-[#5c6eea] rounded-2xl blur opacity-20 group-hover:opacity-40 transition duration-1000`}
                   ></div>
@@ -119,7 +125,9 @@ const About = ({ embedded = false }) => {
                             ? {
                                 role: "link",
                                 tabIndex: 0,
-                                onKeyDown: (e) => e.key === "Enter" && handleWebClicks(item.url),
+                                onKeyDown: (e) =>
+                                  e.key === "Enter" &&
+                                  handleWebClicks(item.url),
                               }
                             : {})}
                           className={`text-2xl md:text-3xl text-[#a9e93f] font-['Outfit'] leading-tight ${item.url ? "cursor-pointer hover:underline decoration-2 underline-offset-8" : ""}`}
@@ -152,10 +160,10 @@ const About = ({ embedded = false }) => {
                       </div>
                     </div>
                   </div>
-                </motion.div>
+                </m.div>
               );
             })}
-        </motion.div>
+        </m.div>
       </div>
     </Wrapper>
   );

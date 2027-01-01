@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import "./projects.css";
 import ReactGA from "react-ga";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import PageWrapper from "../ui/PageWrapper";
 import { API_BASE_URL } from "../../config/api";
 
@@ -68,7 +68,7 @@ const ProjectCard = ({ project, isOpen, onClick }) => {
     );
 
   return (
-    <motion.div
+    <m.div
       layout
       onClick={onClick}
       role="button"
@@ -106,7 +106,7 @@ const ProjectCard = ({ project, isOpen, onClick }) => {
               {project.title || "Untitled Problem Statement"}
             </h3>
           </div>
-          <motion.div animate={{ rotate: isOpen ? 90 : 0 }}>
+          <m.div animate={{ rotate: isOpen ? 90 : 0 }}>
             <svg
               width="24"
               height="24"
@@ -118,19 +118,19 @@ const ProjectCard = ({ project, isOpen, onClick }) => {
             >
               <path d="M9 18l6-6-6-6" />
             </svg>
-          </motion.div>
+          </m.div>
         </div>
 
         <AnimatePresence>
           {isOpen && (
-            <motion.div
+            <m.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
               className="text-[#f5deb3] font-['Outfit'] text-xl leading-relaxed border-t border-white/10 pt-4"
             >
               {descriptionContent}
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
 
@@ -144,12 +144,16 @@ const ProjectCard = ({ project, isOpen, onClick }) => {
       {isOpen && (
         <div className="absolute bottom-0 right-0 w-4 h-4 bg-[#ce4df0]" />
       )}
-    </motion.div>
+    </m.div>
   );
 };
 
 const Wrapper = ({ embedded, children }) =>
-  embedded ? <>{children}</> : <PageWrapper className="pt-24 pb-12">{children}</PageWrapper>;
+  embedded ? (
+    <>{children}</>
+  ) : (
+    <PageWrapper className="pt-24 pb-12">{children}</PageWrapper>
+  );
 
 const Set1 = ({ embedded = false }) => {
   const [projects, setProjects] = useState([]);
@@ -163,7 +167,9 @@ const Set1 = ({ embedded = false }) => {
       .then(async (res) => {
         const data = await res.json();
         if (!res.ok || !data?.success) {
-          throw new Error(data?.message || "Unable to fetch problem statements");
+          throw new Error(
+            data?.message || "Unable to fetch problem statements",
+          );
         }
         setProjects(Array.isArray(data?.data?.ps) ? data.data.ps : []);
       })
@@ -193,23 +199,23 @@ const Set1 = ({ embedded = false }) => {
     <Wrapper embedded={embedded}>
       <div className="parent-software max-w-[90%] mx-auto flex flex-col gap-10">
         {!embedded && (
-        <motion.div
-          initial={{ y: -30, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          className="text-center"
-        >
-          <h1 className="text-[35px] md:text-[50px] text-[#ce4df0] font-['Press_Start_2P'] drop-shadow-[4px_4px_0_#5c6eea] mb-4">
-            Problem Statements
-          </h1>
-          {/* {theme && (
+          <m.div
+            initial={{ y: -30, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            className="text-center"
+          >
+            <h1 className="text-[35px] md:text-[50px] text-[#ce4df0] font-['Press_Start_2P'] drop-shadow-[4px_4px_0_#5c6eea] mb-4">
+              Problem Statements
+            </h1>
+            {/* {theme && (
             <p className="text-white font-['Outfit'] text-2xl uppercase tracking-widest mb-2">
               THEME: <span className="text-[#a9e93f]">{theme}</span>
             </p>
           )} */}
-          <p className="projects-disclaimer text-[#a9e93f] font-['Outfit'] text-xl tracking-wider">
-            OWN/UNIQUE PROBLEM STATEMENTS ARE ALSO WELCOMED
-          </p>
-        </motion.div>
+            <p className="projects-disclaimer text-[#a9e93f] font-['Outfit'] text-xl tracking-wider">
+              OWN/UNIQUE PROBLEM STATEMENTS ARE ALSO WELCOMED
+            </p>
+          </m.div>
         )}
 
         {!loading && categorySections.length > 0 && (
@@ -266,7 +272,7 @@ const Set1 = ({ embedded = false }) => {
                 </span>
               </div>
 
-              <motion.div
+              <m.div
                 className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
                 layout
               >
@@ -281,7 +287,7 @@ const Set1 = ({ embedded = false }) => {
                     />
                   );
                 })}
-              </motion.div>
+              </m.div>
             </section>
           ))}
         </div>

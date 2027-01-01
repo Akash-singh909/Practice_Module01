@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { API_BASE_URL as API_BASE } from "../../config/api";
 
 const SECTION_SCHEMAS = {
@@ -311,20 +311,20 @@ const Admin = () => {
     date_time: "",
   });
 
-    useEffect(() => {
-        const storedToken = localStorage.getItem("adminToken");
-        const storedUser = localStorage.getItem("adminUser");
-        if (storedToken) {
-            setToken(storedToken);
-            if (storedUser) {
-                try {
-                    setAdminUser(JSON.parse(storedUser));
-                } catch {
-                    localStorage.removeItem("adminUser");
-                }
-            }
+  useEffect(() => {
+    const storedToken = localStorage.getItem("adminToken");
+    const storedUser = localStorage.getItem("adminUser");
+    if (storedToken) {
+      setToken(storedToken);
+      if (storedUser) {
+        try {
+          setAdminUser(JSON.parse(storedUser));
+        } catch {
+          localStorage.removeItem("adminUser");
         }
-    }, []);
+      }
+    }
+  }, []);
 
   const handleLogin = (newToken, user) => {
     setToken(newToken);
@@ -333,49 +333,57 @@ const Admin = () => {
     localStorage.setItem("adminUser", JSON.stringify(user));
   };
 
-    const handleLogout = useCallback(() => {
-        setToken(null);
-        setAdminUser(null);
-        localStorage.removeItem("adminToken");
-        localStorage.removeItem("adminUser");
-    }, []);
+  const handleLogout = useCallback(() => {
+    setToken(null);
+    setAdminUser(null);
+    localStorage.removeItem("adminToken");
+    localStorage.removeItem("adminUser");
+  }, []);
 
-    const fetchTeams = useCallback(async () => {
-        setLoading(true);
-        try {
-            const res = await fetch(`${API_BASE}/team/get-all`, {
-                method: "POST",
-                headers: { "Authorization": `Bearer ${token}` }
-            });
-            const data = await res.json();
-            if (data.success) setTeams(data.data);
-            else if (res.status === 401) handleLogout(); // Session expired
-        } catch (err) { console.error(err); }
-        finally { setLoading(false); }
-    }, [token, handleLogout]);
+  const fetchTeams = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/team/get-all`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (data.success) setTeams(data.data);
+      else if (res.status === 401) handleLogout(); // Session expired
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  }, [token, handleLogout]);
 
-    const fetchWebsiteData = useCallback(async () => {
-        setLoading(true);
-        try {
-            const res = await fetch(`${API_BASE}/website-data/get`, { method: "POST" });
-            const data = await res.json();
-            if (data.success) {
-                setWebsiteData(data.data);
-                setDetailsForm({
-                    title: data.data.title || "",
-                    short_details: data.data.short_details || "",
-                    date_time: data.data.date_time || ""
-                });
-            }
-        } catch (err) { console.error(err); }
-        finally { setLoading(false); }
-    }, []);
+  const fetchWebsiteData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/website-data/get`, {
+        method: "POST",
+      });
+      const data = await res.json();
+      if (data.success) {
+        setWebsiteData(data.data);
+        setDetailsForm({
+          title: data.data.title || "",
+          short_details: data.data.short_details || "",
+          date_time: data.data.date_time || "",
+        });
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-    useEffect(() => {
-        if (!token) return;
-        if (activeTab === "teams") fetchTeams();
-        else fetchWebsiteData();
-    }, [activeTab, token, fetchTeams, fetchWebsiteData]);
+  useEffect(() => {
+    if (!token) return;
+    if (activeTab === "teams") fetchTeams();
+    else fetchWebsiteData();
+  }, [activeTab, token, fetchTeams, fetchWebsiteData]);
 
   const handleDetailsUpdate = async () => {
     try {

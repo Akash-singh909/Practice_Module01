@@ -5,22 +5,27 @@ import Contact from "./contact";
 import Faqs from "./faqs";
 import Convener from "./convener";
 import Coordinators from "./coordinators";
-import { API_BASE_URL } from "../../config/api";
+import { fetchWebsiteSection } from "../../services/websiteDataApi";
 
 const Sponsors = () => {
   const [items, setItems] = useState([]);
 
   useEffect(() => {
-    fetch(`${API_BASE_URL}/website-data/section/get-all`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ section: "sponsors" }),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success) setItems(data.data);
+    let cancelled = false;
+
+    fetchWebsiteSection("sponsors")
+      .then((items) => {
+        if (!cancelled) setItems(items);
       })
-      .catch((err) => console.error(err));
+      .catch((error) => {
+        if (!cancelled) {
+          console.error("Unable to load sponsors:", error);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (
@@ -31,8 +36,12 @@ const Sponsors = () => {
           <img src="/images/rrr.webp" alt="arrow-logo" />
         </h1>
         <img
-          src="/gifs/roadmap_cat.gif"
+          src="/gifs/roadmap_cat.webp"
           alt="Pixel Cat"
+          width="140"
+          height="129"
+          loading="lazy"
+          decoding="async"
           className="absolute top-0 right-4 w-20 md:top-[-1vh] md:left-[40vw] md:w-[100px] pointer-events-none image-pixelated"
         />
         <div className="sponsors-container">

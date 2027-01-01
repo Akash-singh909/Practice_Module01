@@ -1,11 +1,14 @@
 import { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
-import { motion } from "framer-motion";
+import { m, LazyMotion } from "framer-motion";
 import ReactGA from "react-ga";
 import PageWrapper from "../ui/PageWrapper";
 import Set1 from "./set1.jsx";
 import Set2 from "./set2.jsx";
 import "./projects.css";
+
+const loadDomMax = () =>
+  import("../../motion-dom-max.js").then((module) => module.default);
 
 const SETS = [
   { key: "1", label: "Set 1", Component: Set1 },
@@ -19,7 +22,9 @@ const SETS = [
  */
 const ProblemStatements = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeKey = SETS.some((s) => s.key === searchParams.get("set")) ? searchParams.get("set") : "1";
+  const activeKey = SETS.some((s) => s.key === searchParams.get("set"))
+    ? searchParams.get("set")
+    : "1";
   const tabRefs = useRef({});
 
   useEffect(() => {
@@ -28,7 +33,11 @@ const ProblemStatements = () => {
 
   const selectSet = (key, focus = false) => {
     try {
-      ReactGA.event({ category: "Problem Statements", action: "Set Selected", label: `Set ${key}` });
+      ReactGA.event({
+        category: "Problem Statements",
+        action: "Set Selected",
+        label: `Set ${key}`,
+      });
     } catch {
       /* analytics unavailable */
     }
@@ -41,7 +50,8 @@ const ProblemStatements = () => {
     const index = SETS.findIndex((s) => s.key === activeKey);
     let next = null;
     if (event.key === "ArrowRight") next = SETS[(index + 1) % SETS.length];
-    if (event.key === "ArrowLeft") next = SETS[(index - 1 + SETS.length) % SETS.length];
+    if (event.key === "ArrowLeft")
+      next = SETS[(index - 1 + SETS.length) % SETS.length];
     if (event.key === "Home") next = SETS[0];
     if (event.key === "End") next = SETS[SETS.length - 1];
     if (next) {
@@ -55,7 +65,7 @@ const ProblemStatements = () => {
   return (
     <PageWrapper className="pt-24 pb-12">
       <div className="parent-software max-w-[90%] mx-auto flex flex-col gap-8">
-        <motion.header
+        <m.header
           initial={{ y: -30, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           className="text-center"
@@ -66,7 +76,7 @@ const ProblemStatements = () => {
           <p className="projects-disclaimer text-[#a9e93f] font-['Outfit'] text-base sm:text-xl tracking-wider">
             OWN/UNIQUE PROBLEM STATEMENTS ARE ALSO WELCOMED
           </p>
-        </motion.header>
+        </m.header>
 
         <div
           role="tablist"
@@ -105,7 +115,9 @@ const ProblemStatements = () => {
           aria-labelledby={`ps-tab-${activeKey}`}
           tabIndex={-1}
         >
-          <Active key={activeKey} embedded />
+          <LazyMotion features={loadDomMax} strict>
+            <Active key={activeKey} embedded />
+          </LazyMotion>
         </div>
       </div>
     </PageWrapper>

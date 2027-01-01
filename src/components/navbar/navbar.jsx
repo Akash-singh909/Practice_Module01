@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import "./navbar.css";
-import { SocialIcon } from "react-social-icons";
+import { FaInstagram, FaYoutube } from "react-icons/fa";
 import { ReactComponent as Grid } from "../../assets/navgrid.svg";
 import ReactGA from "react-ga";
 
@@ -44,7 +44,9 @@ const Navbar = () => {
   useEffect(() => {
     if (location.pathname !== "/" || !location.hash) return undefined;
     const timer = setTimeout(() => {
-      document.querySelector(location.hash)?.scrollIntoView({ behavior: "smooth" });
+      document
+        .querySelector(location.hash)
+        ?.scrollIntoView({ behavior: "smooth" });
     }, 300);
     return () => clearTimeout(timer);
   }, [location.pathname, location.hash]);
@@ -69,7 +71,8 @@ const Navbar = () => {
     navigate(path);
   };
 
-  const pageLinkClass = ({ isActive }) => `nav-item${isActive ? " active" : ""}`;
+  const pageLinkClass = ({ isActive }) =>
+    `nav-item${isActive ? " active" : ""}`;
 
   return (
     <React.Fragment>
@@ -78,34 +81,46 @@ const Navbar = () => {
         <nav className="components" aria-label="Main navigation">
           <div className="title">
             <NavLink to="/" className="title-link" aria-label="CodeBug home">
-              <img src="/images/codebug.jpg" className="logo" alt="" />
+              <img
+                src="/images/codebug-192.webp"
+                className="logo"
+                width="192"
+                height="189"
+                alt=""
+              />
               CODEBUG
             </NavLink>
             <div className="socials">
               <div className="insta">
-                <SocialIcon
+                <button
+                  type="button"
+                  className="social-icon-button"
                   onClick={() =>
                     openExternal(
                       "Instagram",
-                      "https://www.instagram.com/sahyog_college_it?igsh=MXc2YWFjYzR3MGV5Yg=="
+                      "https://www.instagram.com/sahyog_college_it?igsh=MXc2YWFjYzR3MGV5Yg==",
                     )
                   }
-                  network="instagram"
-                  bgColor="#ce4df0"
-                  fgColor="#ffffff"
                   aria-label="CodeBug on Instagram"
-                  style={{ height: "3vw", width: "3vw" }}
-                />
+                >
+                  <FaInstagram aria-hidden="true" />
+                </button>
               </div>
+
               <div className="yt">
-                <SocialIcon
-                  onClick={() => openExternal("Youtube", "https://www.youtube.com/@SahyogCollege")}
-                  network="youtube"
-                  bgColor="#ce4df0"
-                  fgColor="#ffffff"
+                <button
+                  type="button"
+                  className="social-icon-button"
+                  onClick={() =>
+                    openExternal(
+                      "Youtube",
+                      "https://www.youtube.com/@SahyogCollege",
+                    )
+                  }
                   aria-label="Sahyog College on YouTube"
-                  style={{ height: "3vw", width: "3vw" }}
-                />
+                >
+                  <FaYoutube aria-hidden="true" />
+                </button>
               </div>
             </div>
           </div>
@@ -120,7 +135,11 @@ const Navbar = () => {
             ))}
             {SECTION_LINKS.map((link) => (
               <li key={link.id}>
-                <button type="button" className="nav-item" onClick={() => goToSection(link.id)}>
+                <button
+                  type="button"
+                  className="nav-item"
+                  onClick={() => goToSection(link.id)}
+                >
                   {link.label}
                 </button>
               </li>
@@ -135,7 +154,11 @@ const Navbar = () => {
             >
               Leader Login
             </button>
-            <button type="button" className="register" onClick={() => goTo("/register", "register")}>
+            <button
+              type="button"
+              className="register"
+              onClick={() => goTo("/register", "register")}
+            >
               Register
             </button>
           </div>
@@ -144,10 +167,18 @@ const Navbar = () => {
 
       {/* ---------- Mobile / tablet ---------- */}
       <header className="main-navbar-mobile sticky top-0 z-50">
-        <nav className={`parent-navbar-mobile${menuOpen ? " navbar-open-mobile" : ""}`} aria-label="Main navigation">
+        <nav
+          className={`parent-navbar-mobile${menuOpen ? " navbar-open-mobile" : ""}`}
+          aria-label="Main navigation"
+        >
           <div className="components-mobile">
             <NavLink to="/" className="title-mobile" aria-label="CodeBug home">
-              <img src="/images/codebug.jpg" width="30" alt="" />
+              <img
+                src="/images/codebug-192.webp"
+                width="30"
+                height="30"
+                alt=""
+              />
               CODEBUG
             </NavLink>
             <div className="last-mobile">
@@ -158,7 +189,11 @@ const Navbar = () => {
               >
                 Login
               </button>
-              <button type="button" className="register-mobile" onClick={() => goTo("/register", "register")}>
+              <button
+                type="button"
+                className="register-mobile"
+                onClick={() => goTo("/register", "register")}
+              >
                 Register
               </button>
               <button
@@ -177,18 +212,29 @@ const Navbar = () => {
             </div>
           </div>
 
-          <div id="mobile-menu" className={`navbar-open${menuOpen ? "" : " navbar-close-mobile"}`}>
+          <div
+            id="mobile-menu"
+            className={`navbar-open${menuOpen ? "" : " navbar-close-mobile"}`}
+          >
             <ul>
               {PAGE_LINKS.map((link) => (
                 <li key={link.to}>
-                  <NavLink to={link.to} end={link.end} className={pageLinkClass}>
+                  <NavLink
+                    to={link.to}
+                    end={link.end}
+                    className={pageLinkClass}
+                  >
                     {link.short || link.label}
                   </NavLink>
                 </li>
               ))}
               {SECTION_LINKS.map((link) => (
                 <li key={link.id}>
-                  <button type="button" className="nav-item" onClick={() => goToSection(link.id)}>
+                  <button
+                    type="button"
+                    className="nav-item"
+                    onClick={() => goToSection(link.id)}
+                  >
                     {link.label}
                   </button>
                 </li>
